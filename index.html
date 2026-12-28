@@ -72,7 +72,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-siz
 </main>
 
 <style>
-#home,#aprend{padding-bottom:65px}#peHome{bottom:65px;padding-bottom:12px}
+#home,#aprend,#mapa{padding-bottom:65px}#peHome{bottom:65px;padding-bottom:12px}
 #abas{position:fixed;bottom:0;left:0;right:0;height:65px;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--tr)}
 #abas button{flex:1;max-width:240px;background:none;border:0;padding:0;font-size:14px;font-weight:500;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #abas [aria-current]{color:var(--actx);font-weight:700}
@@ -87,9 +87,33 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-siz
     <div id="lNotas"></div>
   </div>
 </main>
+<style>
+.duas{display:grid;grid-template-columns:1fr 1fr;background:var(--tr);border-radius:14px;padding:4px}.duas button{border:0;background:none;border-radius:11px;font-weight:600}.duas [aria-pressed=true]{background:var(--card)}
+.lema{font-size:21px;font-weight:700;line-height:1.25;color:var(--petx)}
+#roda{position:relative;width:100%;max-width:350px;height:262px;margin:auto}#roda svg{position:absolute;inset:0;width:100%;height:100%}
+#roda path{fill:none;stroke:var(--lin);stroke-width:2.5}#roda path.on{stroke:var(--actx);stroke-width:4}
+#roda button{position:absolute;transform:translate(-50%,-26px);width:104px;padding:0;background:none;border:0;font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+#roda b{width:52px;height:52px;border-radius:50%;background:var(--pet);color:#fff;font-size:24px;display:grid;place-items:center}#roda [aria-pressed=true] b{background:var(--act)}#roda button span{background:var(--bg);padding:0 4px}
+#roda .meio{transform:translate(-50%,-50%);width:96px;height:50px;border-radius:25px;background:var(--card);border:2px solid var(--ink);font-weight:800;font-size:15px;justify-content:center}
+.ramo h2{display:flex;align-items:center;gap:10px;font-size:20px}.ramo h2 i{font-style:normal;width:40px;height:40px;border-radius:50%;background:var(--pet);color:#fff;display:grid;place-items:center;font-size:19px}
+.ramo ul{list-style:none;margin:0 0 0 19px;padding:0}.ramo li{position:relative;padding:12px 0 0 26px}
+.ramo li::before{content:"";position:absolute;left:0;top:0;height:24px;width:20px;border:solid var(--lin);border-width:0 0 2px 2px;border-bottom-left-radius:12px}.ramo li:not(:last-child)::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--lin)}
+.ramo li b,.ramo li span{display:block}.ramo li span{font-size:15px;color:var(--mut)}
+.carta{border-radius:18px;padding:20px;background:var(--card);display:flex;flex-direction:column;gap:16px}.carta b{font-size:25px;line-height:1.18;font-weight:800;text-wrap:balance}.carta span{font-size:15px}.carta.p{background:var(--pet);color:#fff}.carta.l{background:var(--act);color:#fff}
+#chips{display:flex;gap:6px}#chips button{width:44px;padding:0;border-radius:22px;border:1.5px solid var(--lin);background:none;font-weight:800}#chips button:first-child{width:60px}#chips [aria-pressed=true]{background:var(--pet);border-color:var(--pet);color:#fff}
+</style>
+<main class="tela" id="mapa" hidden>
+  <div class="corpo">
+    <header><p style="font-weight:700;color:var(--petx)">RADAR</p><h1>Mapa do método</h1></header>
+    <div class="duas" role="group" aria-label="Forma de ver"><button data-ver="mapa">Mapa</button><button data-ver="frases">Frases</button></div>
+    <div class="passo" id="vMapa"><p class="lema">Quem falha em planejar, planeja falhar.</p><div id="roda" role="group" aria-label="Etapas do método"></div><div class="passo" id="ramos" aria-live="polite"></div></div>
+    <div class="passo" id="vFrases" hidden><div id="chips" role="group" aria-label="Filtrar por etapa"></div><div class="lista" id="cartas"></div></div>
+  </div>
+</main>
 <nav id="abas" aria-label="Seções">
   <button data-aba="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Decisões</button>
   <button data-aba="aprend"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg>Aprendizados</button>
+  <button data-aba="mapa"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m7 7 3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></svg>Mapa</button>
 </nav>
 
 <style>
@@ -527,9 +551,31 @@ window.App = (() => {
     }
     notas();
     $('ficha').hidden = true; $('abas').hidden = false;
-    $('home').hidden = aba !== 'home'; $('aprend').hidden = aba !== 'aprend';
+    $('home').hidden = aba !== 'home'; $('aprend').hidden = aba !== 'aprend'; $('mapa').hidden = aba !== 'mapa';
     qa('[data-aba]').forEach((b) => { if (b.dataset.aba === aba) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     scrollTo(0, 0);
+  }
+  /* Ideias das folhas manuscritas: [frase, explicação], uma lista por etapa. */
+  const LEMA = 'Quem falha em planejar, planeja falhar';
+  const IDEIAS = [
+    [['Pensamento em perspectiva', 'O pensamento é uma visão, não o fato.'], ['Filtros mentais ditam perspectivas', 'O que você sente escolhe o que você vê.'], ['Saber o que quer gera foco', 'Resultado claro reduz o fluxo de pensamento.']],
+    [['Fato, interpretação ou imaginação?', 'Só o fato uma câmera registraria.'], ['Considere suposições erradas', 'E se a sua premissa for falsa?'], ['Razões alternativas', 'Que outra explicação cabe aqui?'], ['Específico ou geral?', 'Vale sempre ou só neste caso?'], ['A crença é rígida, extrema, ilógica?', 'Teste antes de obedecer.']],
+    [['Possível não é provável', 'Quase tudo é possível. Pouco é provável.'], ['Risco: chance e gravidade', 'Olhe os dois juntos.'], ['Não agir também tem custo', 'Esperar é uma decisão.'], ['Ação gera consequência', 'Pense em 1, 2 e 3 antes.']],
+    [['Foco no que pode fazer', 'Pessoas e recursos ao seu alcance.'], ['Evite o hábito de evitar', 'O alívio de agora cobra depois.'], ['Prazo, MPV e KPI', 'Quando, o menor passo e como medir.'], ['Só informe o essencial', 'Quando não dá para confiar.']],
+    [['Teste previsões', 'Problema, previsão, experimento, resultado.'], ['Ação vence pensamento', 'Só a prática responde certas dúvidas.'], ['Propósito faz ver oportunidades', 'Volte ao porquê.']]];
+  let ver = 'mapa', foco = -1;
+  function pintarMapa() {
+    const press = (v) => ' aria-pressed="' + v + '"', mostra = NOMES.map((_, i) => i).filter((i) => foco < 0 || foco === i);
+    qa('[data-ver]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ver === ver)));
+    $('vMapa').hidden = ver !== 'mapa'; $('vFrases').hidden = ver !== 'frases';
+    const pt = NOMES.map((_, i) => { const a = (-90 + 72 * i) * Math.PI / 180; return [175 + 122 * Math.cos(a), 127 + 87 * Math.sin(a)]; });
+    $('roda').innerHTML = '<svg viewBox="0 0 350 262" preserveAspectRatio="none" aria-hidden="true">' + pt.map(([x, y], i) => '<path' + (foco === i ? ' class="on"' : '') + ' d="M175 127Q' + ((175 + x) / 2).toFixed(0) + ' ' + (i ? 127 : ((127 + y) / 2).toFixed(0)) + ' ' + x.toFixed(0) + ' ' + y.toFixed(0) + '"/>').join('') + '</svg>'
+      + '<button class="meio" data-foco="-1"' + press(foco < 0) + ' style="left:50%;top:' + (127 / 2.62).toFixed(1) + '%">' + (foco < 0 ? 'Decidir' : 'Ver tudo') + '</button>'
+      + pt.map(([x, y], i) => '<button data-foco="' + i + '"' + press(foco === i) + ' style="left:' + (x / 3.5).toFixed(1) + '%;top:' + (y / 2.62).toFixed(1) + '%"><b>' + NOMES[i][0] + '</b><span>' + NOMES[i] + '</span></button>').join('');
+    $('ramos').innerHTML = mostra.map((i) => '<section class="ramo"><h2><i aria-hidden="true">' + NOMES[i][0] + '</i>' + NOMES[i] + '</h2><ul>' + IDEIAS[i].map(([a, b]) => '<li><b>' + a + '</b><span>' + b + '</span></li>').join('') + '</ul></section>').join('');
+    $('chips').innerHTML = '<button data-foco="-1"' + press(foco < 0) + '>Tudo</button>' + NOMES.map((nome, i) => '<button data-foco="' + i + '" aria-label="' + nome + '"' + press(foco === i) + '>' + nome[0] + '</button>').join('');
+    const cartas = mostra.flatMap((i) => IDEIAS[i].map(([a, b]) => [a, NOMES[i] + '. ' + b])); if (foco < 0) cartas.unshift([LEMA, 'A ideia que abre o método.']);
+    $('cartas').innerHTML = cartas.map(([a, b], i) => '<div class="carta ' + ['p', '', 'l', ''][i % 4] + '"><b>' + a + (/\?$/.test(a) ? '' : '.') + '</b><span>' + b + '</span></div>').join('');
   }
   function notas() {
     const todas = itens.filter((s) => s.status === 'revisada' && s.licao.trim()).sort((a, b) => b.revisado.localeCompare(a.revisado));
@@ -542,7 +588,7 @@ window.App = (() => {
   }
 
   function abrir(s, n) {
-    atual = s; $('home').hidden = $('aprend').hidden = $('abas').hidden = true; $('ficha').hidden = false;
+    atual = s; $('home').hidden = $('aprend').hidden = $('mapa').hidden = $('abas').hidden = true; $('ficha').hidden = false;
     qa('[data-k]').forEach((e) => { const v = s[e.dataset.k]; e.value = e.type === 'range' ? (v ?? 50) : v; });
     const fixo = s.status !== 'rascunho';
     qa('#reguas input').forEach((e) => { e.disabled = fixo; });
@@ -664,6 +710,8 @@ window.App = (() => {
       if (b.dataset.mod) { modelo = b.dataset.mod; marcarModelo(); $('pdfErro').hidden = true; }
       else if (b.dataset.id) { const s = itens.find((x) => x.id === b.dataset.id); if (s) abrir(s, s.status === 'rascunho' ? 1 : s.status === 'revisada' || s.prazo <= iso(new Date()) ? 5 : 4); }
       else if (b.dataset.esc) { atual.escolha = b.dataset.esc; $('erro').hidden = true; salvar(); pintar(); }
+      else if (b.dataset.ver) { ver = b.dataset.ver; pintarMapa(); }
+      else if (b.dataset.foco) { const f = Number(b.dataset.foco), onde = b.closest('#roda') ? '#roda' : '#chips'; foco = foco === f ? -1 : f; pintarMapa(); document.querySelector(onde + ' [data-foco="' + f + '"]').focus({ preventScroll: true }); }
       else if (b.dataset.aba) { aba = b.dataset.aba; home(); }
       else if ('f' in b.dataset) { filtro = b.dataset.f; notas(); }
       else if (b.dataset.n) ir(Number(b.dataset.n));
@@ -677,6 +725,7 @@ window.App = (() => {
     $('voltar').onclick = home; $('avancar').onclick = avancar;
     $('excluir').onclick = () => $('dExc').showModal();
     $('excSim').onclick = () => { itens = itens.filter((x) => x !== atual); $('dExc').close(); home(); };
+    pintarMapa();
     home();
     instalacao();
   }
