@@ -101,6 +101,8 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-siz
 blockquote{margin:0;font-size:21px;font-weight:700;line-height:1.3;color:var(--petx);overflow-wrap:anywhere}
 .regua{display:block;font-weight:650}.regua small{display:flex;justify-content:space-between;font-size:14px;font-weight:400;color:var(--mut)}
 .regua em{display:block;font-style:normal;font-weight:400;font-size:15px;margin-top:2px}
+.dicas{margin:2px 0 0;padding:0 0 0 18px;font-weight:400;font-size:15px;display:flex;flex-direction:column;gap:6px}
+#aprof{border-block:1px solid var(--tr)}#aprof .passo{padding:6px 0 18px}
 .opcoes{display:flex;flex-direction:column;gap:14px}.opcao{display:flex;flex-direction:column;gap:8px}
 .aval{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 8px;align-items:center;font-size:15px}
 .esc{width:100%;text-align:left;background:var(--card);border:1px solid var(--lin);border-radius:14px;padding:12px 16px}.esc b,.esc span{display:block;overflow-wrap:anywhere}.esc span{font-size:15px;color:var(--mut)}.esc i{font-style:normal;font-size:15px;font-weight:700;color:var(--actx)}
@@ -125,6 +127,7 @@ dialog .lista{gap:14px}
 
     <section class="passo" data-passo="1">
       <label class="campo">Qual é o problema, em uma frase?<textarea id="problema" data-k="problema" rows="2" maxlength="300" placeholder="Meu problema é..."></textarea></label>
+      <label class="campo">Que resultado você quer?<textarea id="resultado" data-k="resultado" rows="2" maxlength="300" placeholder="Quero que..."></textarea></label>
       <div class="campo"><span id="lbEmo">O que você sente?</span><div class="ops" data-op="emocao" role="group" aria-labelledby="lbEmo"></div></div>
       <label class="campo"><span class="lin"><span>Intensidade</span><span data-v="forca"></span></span><input type="range" id="forca" data-k="forca" min="0" max="100" step="5"></label>
       <label class="campo">Previsão<textarea id="pensamento" data-k="pensamento" rows="2" maxlength="300" placeholder="Vão..., vai dar..., eu vou..."></textarea></label>
@@ -134,10 +137,13 @@ dialog .lista{gap:14px}
     <section class="passo" data-passo="2" hidden>
       <blockquote data-t="pensamento"></blockquote>
       <div class="campo"><span id="lbTipo">Isso é o quê?</span><div class="ops tres" data-op="tipo" role="group" aria-labelledby="lbTipo"></div><p class="mut" id="dica" style="font-weight:400"></p></div>
+      <div class="campo"><span id="lbTes">Esse pensamento é... <span class="mut" style="font-weight:400">(marque o que couber)</span></span><div class="ops" data-multi="testes" role="group" aria-labelledby="lbTes"></div><ul class="dicas" id="dicasT" aria-live="polite" hidden></ul></div>
+      <details id="aprof"><summary>Aprofundar</summary><div class="passo">
       <label class="campo">Evidências a favor<textarea id="favor" data-k="favor" rows="2" maxlength="1000" placeholder="O que eu vi ou medi"></textarea></label>
       <label class="campo">Evidências contra<textarea id="contra" data-k="contra" rows="2" maxlength="1000" placeholder="O que não combina com isso"></textarea></label>
       <label class="campo">Pensamentos alternativos<textarea id="amigo" data-k="amigo" rows="2" maxlength="1000" placeholder="De que outro jeito dá para ver isso?"></textarea></label>
-      <div class="opcoes"><h2>Que opções eu tenho?</h2><p class="mut">Pelo menos duas. A melhor saída pode não estar na mesa ainda.</p>
+      </div></details>
+      <div class="opcoes"><h2>Que opções eu tenho?</h2><p class="mut">Pelo menos duas. A melhor saída pode não estar na mesa ainda.</p><p id="alvo" hidden></p>
         <div class="opcao"><label class="campo">Opção 1<input id="op1" data-k="op1" maxlength="200" placeholder="A que já está na sua cabeça"></label>
           <div class="aval" id="aval1" hidden><span id="lr1">Resolve</span><div class="ops tres" data-op="res1" role="group" aria-labelledby="lr1"></div><span id="lc1">Custo</span><div class="ops tres" data-op="cus1" role="group" aria-labelledby="lc1"></div></div></div>
         <div class="opcao"><label class="campo">Opção 2<input id="op2" data-k="op2" maxlength="200" placeholder="Outra saída para o mesmo problema"></label>
@@ -163,6 +169,9 @@ dialog .lista{gap:14px}
       <label class="campo">Menor passo possível (MPV)<textarea id="passo" data-k="passo" rows="2" maxlength="300" placeholder="Vou testar fazendo..."></textarea></label>
       <div class="campo"><label for="prazo">Prazo</label><input type="date" id="prazo" data-k="prazo"><div class="ops tres" id="atalhos"><button type="button" data-d="1">Amanhã</button><button type="button" data-d="3">3 dias</button><button type="button" data-d="7">1 semana</button></div></div>
       <label class="campo">Meta (KPI)<input id="kpi" data-k="kpi" maxlength="120" placeholder="Um número: 2 respostas"></label>
+      <div class="campo"><span id="lbDep">Depende de quem?</span><div class="ops tres" data-op="depende" role="group" aria-labelledby="lbDep"></div></div>
+      <div class="opcoes" id="blocoOut" hidden><label class="campo">Quem pode ajudar?<input id="quem" data-k="quem" maxlength="120"></label><div class="campo"><span id="lbCon">Dá para confiar?</span><div class="ops tres" data-op="confia" role="group" aria-labelledby="lbCon"></div></div></div>
+      <p class="aviso" id="dicaDep" aria-live="polite" hidden></p>
       <label class="campo">Paro ou mudo se...<input id="parada" data-k="parada" maxlength="300"></label>
       <label class="campo">Se o pior acontecer, eu...<input id="planob" data-k="planob" maxlength="300"></label>
     </section>
@@ -192,7 +201,15 @@ window.App = (() => {
   const CHAVE = 'radar.v1', $ = (id) => document.getElementById(id), qa = (s) => [...document.querySelectorAll(s)];
   const NOMES = ['Reconhecer', 'Analisar', 'Dimensionar', 'Agir', 'Revisar'];
   const TITULOS = ['Reconhecer o que está acontecendo', 'Analisar o pensamento', 'Dimensionar o risco', 'Agir pequeno, com prazo', 'Revisar a previsão'];
-  const OPS = { emocao: ['Medo', 'Ansiedade', 'Raiva', 'Culpa', 'Tristeza', 'Dúvida'], tipo: ['Fato', 'Interpretação', 'Imaginação'], rumo: ['Continuo', 'Ajusto', 'Paro'], razao: ['Sim', 'Em parte', 'Não'] };
+  const OPS = { emocao: ['Medo', 'Ansiedade', 'Raiva', 'Culpa', 'Tristeza', 'Dúvida'], tipo: ['Fato', 'Interpretação', 'Imaginação'], rumo: ['Continuo', 'Ajusto', 'Paro'], razao: ['Sim', 'Em parte', 'Não'], depende: ['Só de mim', 'De outros', 'De sorte'], confia: ['Sim', 'Não sei', 'Não'] };
+  /* Teste do pensamento: cada marca devolve uma pergunta para reescrever. */
+  const TESTES = {
+    'Rígido': 'Troque "tenho que" por "prefiro que". O que muda?',
+    'Extremo': 'Entre tudo e nada, qual é o meio-termo mais provável?',
+    'Generalizado': 'Sempre mesmo, ou só nesta situação?',
+    'Sem lógica': 'Que passo liga o fato a essa conclusão? Se não achar, a conclusão cai.',
+    'Não ajuda': 'Mesmo que seja verdade, que pensamento te faria agir melhor?'
+  };
   const RES = ['Pouco', 'Médio', 'Muito'], CUS = ['Baixo', 'Médio', 'Alto'], N3 = [1, 2, 3];
   N3.forEach((i) => { OPS['res' + i] = RES; OPS['cus' + i] = CUS; });
   const DICAS = { 'Fato': 'Uma câmera teria registrado isso.', 'Interpretação': 'Aconteceu algo e você deu um sentido. Cabe outro?', 'Imaginação': 'Ainda não aconteceu. É possível, mas quão provável?' };
@@ -201,7 +218,7 @@ window.App = (() => {
     ['g', 'Gravidade, se acontecer', 'Incômodo', 'Desastre'],
     ['rev', 'Dá para voltar atrás?', 'Irreversível', 'Reversível'],
     ['n', 'Gravidade de não agir', 'Nada muda', 'Custa caro']];
-  const TEXTOS = { problema: 300, pensamento: 300, favor: 1000, contra: 1000, amigo: 1000, passo: 300, kpi: 120, parada: 300, planob: 300, licao: 1000, op1: 200, op2: 200, op3: 200, premortem: 1000, porque: 300 };
+  const TEXTOS = { problema: 300, pensamento: 300, favor: 1000, contra: 1000, amigo: 1000, passo: 300, kpi: 120, parada: 300, planob: 300, licao: 1000, op1: 200, op2: 200, op3: 200, premortem: 1000, porque: 300, resultado: 300, quem: 120 };
   const NUMS = ['forca', 'p', 'g', 'rev', 'n', 'real'];
   let itens = [], atual = null, etapa = 0, grava = true, aba = 'home', filtro = '';
 
@@ -218,6 +235,7 @@ window.App = (() => {
     for (const k in TEXTOS) r[k] = typeof o[k] === 'string' ? o[k].slice(0, TEXTOS[k]) : '';
     for (const k of NUMS) r[k] = typeof o[k] === 'number' && isFinite(o[k]) ? Math.min(100, Math.max(0, Math.round(o[k]))) : null;
     for (const k in OPS) r[k] = OPS[k].includes(o[k]) ? o[k] : '';
+    r.testes = Array.isArray(o.testes) ? Object.keys(TESTES).filter((t) => o.testes.includes(t)) : [];
     r.escolha = ['1', '2', '3'].includes(o.escolha) && r['op' + o.escolha].trim() ? o.escolha : '';
     r.prazo = dataOk(o.prazo) ? o.prazo : '';
     r.criado = dataOk(o.criado) ? o.criado : iso(new Date());
@@ -316,6 +334,7 @@ window.App = (() => {
     qa('#reguas input').forEach((e) => { e.disabled = fixo; });
     ['pensamento', 'op1', 'op2', 'op3', 'premortem', 'porque'].forEach((k) => { $(k).readOnly = fixo && !!s[k].trim(); });
     qa('.aval button').forEach((b) => { b.disabled = fixo; }); $('travada').hidden = !fixo;
+    $('aprof').open = ['favor', 'contra', 'amigo'].some((k) => s[k].trim());
     $('real').disabled = s.status === 'revisada';
     ir(n);
   }
@@ -348,6 +367,14 @@ window.App = (() => {
   function pintar() {
     const s = atual; if (!s) return;
     comparar(s);
+    qa('[data-multi] button').forEach((b) => b.setAttribute('aria-pressed', String(s.testes.includes(b.textContent))));
+    $('dicasT').innerHTML = s.testes.map((t) => '<li><b>' + t + ':</b> ' + esc(TESTES[t]) + '</li>').join(''); $('dicasT').hidden = !s.testes.length;
+    $('alvo').hidden = !s.resultado.trim(); $('alvo').textContent = 'Resolver é chegar em: ' + s.resultado.trim();
+    $('blocoOut').hidden = s.depende !== 'De outros';
+    const dep = s.depende === 'De sorte' ? 'Sorte não se planeja. Preencha abaixo o que faz se o pior acontecer.'
+      : s.depende === 'De outros' && s.confia === 'Não' ? 'Informe só o essencial e não dependa dessa pessoa para o passo principal.'
+      : s.depende === 'De outros' && s.confia === 'Não sei' ? 'Teste com algo pequeno antes de contar com essa pessoa.' : '';
+    $('dicaDep').textContent = dep; $('dicaDep').hidden = !dep;
     $('blocoPq').hidden = !s.porque.trim();
     const pq = lerPorque(s); $('leituraPq').textContent = pq; $('leituraPq').hidden = !pq;
     qa('[data-t]').forEach((e) => { e.textContent = s[e.dataset.t].trim() || 'nada escrito'; });
@@ -366,13 +393,14 @@ window.App = (() => {
     const d = s.p === null || s.real === null ? null : s.p - s.real;
     $('leitura').hidden = d === null;
     $('leitura').textContent = d === null ? '' : d > 10 ? 'Você superestimou o risco em ' + d + ' pontos.' : d < -10 ? 'Você subestimou o risco em ' + -d + ' pontos.' : 'Sua previsão ficou perto do que aconteceu.';
-    $('metaRev').textContent = [s.escolha && 'Opção: ' + s['op' + s.escolha].trim(), s.premortem.trim() && 'Pré-mortem: ' + s.premortem.trim(), s.passo && 'Teste: ' + s.passo, s.kpi && 'Meta: ' + s.kpi, s.parada && 'Paro ou mudo se: ' + s.parada].filter(Boolean).map((t) => t.replace(/[.\s]+$/, '')).join('. ');
+    $('metaRev').textContent = [s.resultado.trim() && 'Você queria: ' + s.resultado.trim(), s.escolha && 'Opção: ' + s['op' + s.escolha].trim(), s.premortem.trim() && 'Pré-mortem: ' + s.premortem.trim(), s.passo && 'Teste: ' + s.passo, s.kpi && 'Meta: ' + s.kpi, s.parada && 'Paro ou mudo se: ' + s.parada].filter(Boolean).map((t) => t.replace(/[.\s]+$/, '')).join('. ');
   }
   function erro(msg, campo) { $('erro').textContent = msg; $('erro').hidden = false; $('erro').scrollIntoView({ block: 'center' }); if (campo) $(campo).focus(); }
 
   function avancar() {
     const s = atual;
     if (etapa === 1 && !s.problema.trim()) return erro('Escreva o problema em uma frase para continuar.', 'problema');
+    if (etapa === 1 && s.status === 'rascunho' && !s.resultado.trim()) return erro('Escreva o resultado que você quer. As opções serão comparadas com ele.', 'resultado');
     if (etapa === 1 && !s.pensamento.trim()) return erro('Escreva uma previsão. É ela que será conferida na revisão.', 'pensamento');
     if (etapa === 2 && s.status === 'rascunho') {
       if (listadas(s).length < 2) return erro('Escreva pelo menos duas opções.', s.op1.trim() ? 'op2' : 'op1');
@@ -381,7 +409,7 @@ window.App = (() => {
     if (etapa === 3 && [s.p, s.g, s.rev, s.n].includes(null)) return erro('Mova as quatro réguas, mesmo que o valor seja um palpite.');
     if (etapa < 4) return ir(etapa + 1);
     if (etapa === 4) {
-      if (!s.problema.trim() || !s.pensamento.trim()) return erro('Faltam o problema e a previsão, na etapa R.');
+      if (!s.problema.trim() || !s.pensamento.trim() || (s.status === 'rascunho' && !s.resultado.trim())) return erro('Falta o problema, o resultado ou a previsão, na etapa Reconhecer.');
       if ([s.p, s.g, s.rev, s.n].includes(null)) return erro('Faltam notas na etapa D.');
       if (s.status === 'rascunho' && (listadas(s).length < 2 || !s.escolha)) return erro('Faltam as opções ou a escolha, na etapa Analisar.');
       if (s.status === 'rascunho' && !s.porque.trim()) return erro('Escreva por que decidiu assim. Você confere isso na revisão.', 'porque');
@@ -405,6 +433,7 @@ window.App = (() => {
   function iniciar() {
     carregar();
     qa('[data-op]').forEach((g) => { g.innerHTML = OPS[g.dataset.op].map((o) => '<button type="button">' + o + '</button>').join(''); });
+    qa('[data-multi]').forEach((g) => { g.innerHTML = Object.keys(TESTES).map((t) => '<button type="button">' + t + '</button>').join(''); });
     $('reguas').innerHTML = REGUAS.map(([k, nome, a, b]) => '<label class="regua"><span class="lin"><span>' + nome + '</span><span data-v="' + k + '"></span></span><input type="range" id="' + k + '" data-k="' + k + '" min="0" max="100" step="5"><small><span>' + a + '</span><span>' + b + '</span></small><em id="ex-' + k + '"></em></label>').join('');
     const mudou = (e) => {
       const k = e.target.dataset && e.target.dataset.k; if (!k || !atual) return;
@@ -421,6 +450,7 @@ window.App = (() => {
       else if ('f' in b.dataset) { filtro = b.dataset.f; notas(); }
       else if (b.dataset.n) ir(Number(b.dataset.n));
       else if (b.dataset.d) { atual.prazo = $('prazo').value = emDias(Number(b.dataset.d)); salvar(); }
+      else if (b.parentNode.dataset.multi) { const t = b.textContent, tem = atual.testes.includes(t); atual.testes = Object.keys(TESTES).filter((x) => x === t ? !tem : atual.testes.includes(x)); if (!tem) $('aprof').open = true; salvar(); pintar(); }
       else if (b.parentNode.dataset.op) { const k = b.parentNode.dataset.op; atual[k] = atual[k] === b.textContent ? '' : b.textContent; $('erro').hidden = true; salvar(); pintar(); }
       else if ('fecha' in b.dataset) b.closest('dialog').close();
     });

@@ -1,6 +1,6 @@
 'use strict';
 /* Mude a versão sempre que publicar arquivos novos. */
-const VERSAO = 'radar-v3';
+const VERSAO = 'radar-v4';
 const ARQUIVOS = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
