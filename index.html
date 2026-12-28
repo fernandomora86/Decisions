@@ -101,6 +101,11 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-siz
 blockquote{margin:0;font-size:21px;font-weight:700;line-height:1.3;color:var(--petx);overflow-wrap:anywhere}
 .regua{display:block;font-weight:650}.regua small{display:flex;justify-content:space-between;font-size:14px;font-weight:400;color:var(--mut)}
 .regua em{display:block;font-style:normal;font-weight:400;font-size:15px;margin-top:2px}
+.opcoes{display:flex;flex-direction:column;gap:14px}.opcao{display:flex;flex-direction:column;gap:8px}
+.aval{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 8px;align-items:center;font-size:15px}
+.esc{width:100%;text-align:left;background:var(--card);border:1px solid var(--lin);border-radius:14px;padding:12px 16px}.esc b,.esc span{display:block;overflow-wrap:anywhere}.esc span{font-size:15px;color:var(--mut)}.esc i{font-style:normal;font-size:15px;font-weight:700;color:var(--actx)}
+.esc[aria-pressed=true]{background:var(--pet);border-color:var(--pet);color:#fff}.esc[aria-pressed=true] :is(span,i){color:#fff}
+button:disabled{cursor:default}
 .leitura{background:var(--card);border:1px solid var(--tr);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .reguas{display:flex;flex-direction:column;gap:14px}
 #radar{display:block;width:100%;max-width:350px;margin:auto}
@@ -132,11 +137,21 @@ dialog .lista{gap:14px}
       <label class="campo">Evidências a favor<textarea id="favor" data-k="favor" rows="2" maxlength="1000" placeholder="O que eu vi ou medi"></textarea></label>
       <label class="campo">Evidências contra<textarea id="contra" data-k="contra" rows="2" maxlength="1000" placeholder="O que não combina com isso"></textarea></label>
       <label class="campo">Pensamentos alternativos<textarea id="amigo" data-k="amigo" rows="2" maxlength="1000" placeholder="De que outro jeito dá para ver isso?"></textarea></label>
+      <div class="opcoes"><h2>Que opções eu tenho?</h2><p class="mut">Pelo menos duas. A melhor saída pode não estar na mesa ainda.</p>
+        <div class="opcao"><label class="campo">Opção 1<input id="op1" data-k="op1" maxlength="200" placeholder="A que já está na sua cabeça"></label>
+          <div class="aval" id="aval1" hidden><span id="lr1">Resolve</span><div class="ops tres" data-op="res1" role="group" aria-labelledby="lr1"></div><span id="lc1">Custo</span><div class="ops tres" data-op="cus1" role="group" aria-labelledby="lc1"></div></div></div>
+        <div class="opcao"><label class="campo">Opção 2<input id="op2" data-k="op2" maxlength="200" placeholder="Outra saída para o mesmo problema"></label>
+          <div class="aval" id="aval2" hidden><span id="lr2">Resolve</span><div class="ops tres" data-op="res2" role="group" aria-labelledby="lr2"></div><span id="lc2">Custo</span><div class="ops tres" data-op="cus2" role="group" aria-labelledby="lc2"></div></div></div>
+        <div class="opcao"><label class="campo">Opção 3<input id="op3" data-k="op3" maxlength="200" placeholder="Se houver mais uma"></label>
+          <div class="aval" id="aval3" hidden><span id="lr3">Resolve</span><div class="ops tres" data-op="res3" role="group" aria-labelledby="lr3"></div><span id="lc3">Custo</span><div class="ops tres" data-op="cus3" role="group" aria-labelledby="lc3"></div></div></div>
+      </div>
+      <div class="opcoes" id="compara" hidden><h2>Qual você vai avaliar?</h2><div class="lista" id="lOps"></div></div>
     </section>
 
     <section class="passo" data-passo="3" hidden>
       <svg id="radar" viewBox="0 0 350 204" role="img" aria-label="Radar das quatro notas"><g fill="none" stroke="var(--lin)"><circle cx="175" cy="102" r="76" fill="var(--card)"/><circle cx="175" cy="102" r="50"/><circle cx="175" cy="102" r="25"/><path d="M175 26V178M99 102H251"/></g><polygon id="poli" points="175,102" fill="var(--actx)" fill-opacity=".25" stroke="var(--actx)" stroke-width="2.5" stroke-linejoin="round"/><text x="175" y="16" text-anchor="middle">Chance</text><text x="259" y="107">Gravidade</text><text x="175" y="198" text-anchor="middle">Difícil voltar atrás</text><text x="91" y="107" text-anchor="end">Não agir</text></svg>
-      <p class="mut">Previsão: <span data-t="pensamento"></span></p>
+      <p class="mut"><span id="avalia"></span>Previsão: <span data-t="pensamento"></span></p>
+      <label class="campo">Pré-mortem: passaram 6 meses e deu errado. O que aconteceu?<textarea id="premortem" data-k="premortem" rows="2" maxlength="1000" placeholder="Deu errado porque..."></textarea></label>
       <div class="reguas" id="reguas"></div>
       <div class="leitura" id="explica" aria-live="polite" hidden><h2>O que suas notas mostram</h2><p id="exRisco"></p><p id="exPeso"></p><p id="exEmo" hidden></p><p><b>Caminho: <span id="exCam"></span></b></p></div>
       <p class="mut" id="travada" hidden>Notas travadas: a decisão já foi salva. Mudar a previsão depois do resultado estragaria a comparação.</p>
@@ -144,6 +159,7 @@ dialog .lista{gap:14px}
 
     <section class="passo" data-passo="4" hidden>
       <div class="conselho" aria-live="polite"><b id="consT"></b><span id="consX"></span></div>
+      <label class="campo">Decidi assim porque...<textarea id="porque" data-k="porque" rows="2" maxlength="300" placeholder="O motivo principal, em uma frase"></textarea></label>
       <label class="campo">Menor passo possível (MPV)<textarea id="passo" data-k="passo" rows="2" maxlength="300" placeholder="Vou testar fazendo..."></textarea></label>
       <div class="campo"><label for="prazo">Prazo</label><input type="date" id="prazo" data-k="prazo"><div class="ops tres" id="atalhos"><button type="button" data-d="1">Amanhã</button><button type="button" data-d="3">3 dias</button><button type="button" data-d="7">1 semana</button></div></div>
       <label class="campo">Meta (KPI)<input id="kpi" data-k="kpi" maxlength="120" placeholder="Um número: 2 respostas"></label>
@@ -157,6 +173,7 @@ dialog .lista{gap:14px}
       <label class="regua">Quanto da previsão se confirmou?<input type="range" id="real" data-k="real" min="0" max="100" step="5" style="accent-color:var(--petx)"><small><span>Nada</span><span>Tudo</span></small></label>
       <p id="leitura" style="font-weight:650"></p>
       <p class="mut" id="metaRev"></p>
+      <div class="opcoes" id="blocoPq" hidden><p>Seu porquê: <b data-t="porque"></b></p><div class="campo"><span id="lbRaz">Esse motivo se confirmou?</span><div class="ops tres" data-op="razao" role="group" aria-labelledby="lbRaz"></div></div><p id="leituraPq" style="font-weight:650" aria-live="polite" hidden></p></div>
       <div class="campo"><span id="lbRumo">E agora?</span><div class="ops tres" data-op="rumo" role="group" aria-labelledby="lbRumo"></div></div>
       <label class="campo">O que aprendi<textarea id="licao" data-k="licao" rows="3" maxlength="1000"></textarea></label>
     </section>
@@ -175,14 +192,16 @@ window.App = (() => {
   const CHAVE = 'radar.v1', $ = (id) => document.getElementById(id), qa = (s) => [...document.querySelectorAll(s)];
   const NOMES = ['Reconhecer', 'Analisar', 'Dimensionar', 'Agir', 'Revisar'];
   const TITULOS = ['Reconhecer o que está acontecendo', 'Analisar o pensamento', 'Dimensionar o risco', 'Agir pequeno, com prazo', 'Revisar a previsão'];
-  const OPS = { emocao: ['Medo', 'Ansiedade', 'Raiva', 'Culpa', 'Tristeza', 'Dúvida'], tipo: ['Fato', 'Interpretação', 'Imaginação'], rumo: ['Continuo', 'Ajusto', 'Paro'] };
+  const OPS = { emocao: ['Medo', 'Ansiedade', 'Raiva', 'Culpa', 'Tristeza', 'Dúvida'], tipo: ['Fato', 'Interpretação', 'Imaginação'], rumo: ['Continuo', 'Ajusto', 'Paro'], razao: ['Sim', 'Em parte', 'Não'] };
+  const RES = ['Pouco', 'Médio', 'Muito'], CUS = ['Baixo', 'Médio', 'Alto'], N3 = [1, 2, 3];
+  N3.forEach((i) => { OPS['res' + i] = RES; OPS['cus' + i] = CUS; });
   const DICAS = { 'Fato': 'Uma câmera teria registrado isso.', 'Interpretação': 'Aconteceu algo e você deu um sentido. Cabe outro?', 'Imaginação': 'Ainda não aconteceu. É possível, mas quão provável?' };
   const REGUAS = [
     ['p', 'Chance de a previsão acontecer', 'Improvável', 'Quase certo'],
     ['g', 'Gravidade, se acontecer', 'Incômodo', 'Desastre'],
     ['rev', 'Dá para voltar atrás?', 'Irreversível', 'Reversível'],
     ['n', 'Gravidade de não agir', 'Nada muda', 'Custa caro']];
-  const TEXTOS = { problema: 300, pensamento: 300, favor: 1000, contra: 1000, amigo: 1000, passo: 300, kpi: 120, parada: 300, planob: 300, licao: 1000 };
+  const TEXTOS = { problema: 300, pensamento: 300, favor: 1000, contra: 1000, amigo: 1000, passo: 300, kpi: 120, parada: 300, planob: 300, licao: 1000, op1: 200, op2: 200, op3: 200, premortem: 1000, porque: 300 };
   const NUMS = ['forca', 'p', 'g', 'rev', 'n', 'real'];
   let itens = [], atual = null, etapa = 0, grava = true, aba = 'home', filtro = '';
 
@@ -199,6 +218,7 @@ window.App = (() => {
     for (const k in TEXTOS) r[k] = typeof o[k] === 'string' ? o[k].slice(0, TEXTOS[k]) : '';
     for (const k of NUMS) r[k] = typeof o[k] === 'number' && isFinite(o[k]) ? Math.min(100, Math.max(0, Math.round(o[k]))) : null;
     for (const k in OPS) r[k] = OPS[k].includes(o[k]) ? o[k] : '';
+    r.escolha = ['1', '2', '3'].includes(o.escolha) && r['op' + o.escolha].trim() ? o.escolha : '';
     r.prazo = dataOk(o.prazo) ? o.prazo : '';
     r.criado = dataOk(o.criado) ? o.criado : iso(new Date());
     r.revisado = dataOk(o.revisado) ? o.revisado : '';
@@ -294,7 +314,8 @@ window.App = (() => {
     qa('[data-k]').forEach((e) => { const v = s[e.dataset.k]; e.value = e.type === 'range' ? (v ?? 50) : v; });
     const fixo = s.status !== 'rascunho';
     qa('#reguas input').forEach((e) => { e.disabled = fixo; });
-    $('pensamento').readOnly = fixo; $('travada').hidden = !fixo;
+    ['pensamento', 'op1', 'op2', 'op3', 'premortem', 'porque'].forEach((k) => { $(k).readOnly = fixo && !!s[k].trim(); });
+    qa('.aval button').forEach((b) => { b.disabled = fixo; }); $('travada').hidden = !fixo;
     $('real').disabled = s.status === 'revisada';
     ir(n);
   }
@@ -306,9 +327,30 @@ window.App = (() => {
     $('avancar').textContent = n === 4 ? (atual.status === 'rascunho' ? 'Salvar decisão' : 'Salvar mudanças') : n === 5 ? (atual.status === 'revisada' ? 'Voltar ao início' : 'Concluir revisão') : ['Analisar', 'Dimensionar', 'Ver o que fazer'][n - 1];
     pintar(); scrollTo(0, 0); $('titulo').focus({ preventScroll: true });
   }
+  const listadas = (s) => N3.filter((i) => s['op' + i].trim());
+  function comparar(s) {
+    if (s.escolha && !s['op' + s.escolha].trim()) s.escolha = '';
+    const l = listadas(s), nota = (i) => s['res' + i] && s['cus' + i] ? RES.indexOf(s['res' + i]) - CUS.indexOf(s['cus' + i]) : null;
+    N3.forEach((i) => { $('aval' + i).hidden = !l.includes(i); });
+    $('compara').hidden = l.length < 2;
+    const notas = l.map(nota), max = Math.max(...notas), melhor = l.length > 1 && !notas.includes(null) && notas.filter((n) => n === max).length === 1 ? l[notas.indexOf(max)] : 0;
+    $('lOps').innerHTML = l.map((i) => '<button type="button" class="esc" data-esc="' + i + '" aria-pressed="' + (s.escolha === String(i)) + '"' + (s.status !== 'rascunho' ? ' disabled' : '') + '><b>' + esc(s['op' + i].trim()) + '</b><span>' + (nota(i) === null ? 'Falta marcar resolve e custo' : 'Resolve ' + s['res' + i].toLowerCase() + ', custo ' + s['cus' + i].toLowerCase()) + '</span>' + (i === melhor ? '<i>Melhor equilíbrio</i>' : '') + '</button>').join('');
+    $('avalia').textContent = s.escolha ? 'Opção: ' + s['op' + s.escolha].trim() + '. ' : '';
+  }
+  /* Separa resultado de raciocínio: dar certo pelo motivo errado pode ser sorte. */
+  function lerPorque(s) {
+    if (!s.razao || s.real === null) return '';
+    const bom = s.real <= 30, ruim = s.real >= 70;
+    if (s.razao === 'Não') return bom ? 'Deu certo, mas não pelo seu motivo. Pode ter sido sorte: não tire regra daqui.' : 'O motivo não se sustentou. Reveja a premissa antes da próxima.';
+    if (s.razao === 'Sim') return ruim ? 'O motivo estava certo e mesmo assim deu ruim. Isso acontece: não descarte o raciocínio.' : bom ? 'Motivo certo e resultado bom. Vale repetir.' : 'O motivo se sustentou, com resultado parcial.';
+    return 'Anote qual parte do motivo valeu e qual não.';
+  }
   function pintar() {
     const s = atual; if (!s) return;
-    qa('[data-t]').forEach((e) => { e.textContent = s[e.dataset.t].trim() || 'nada escrito na etapa R'; });
+    comparar(s);
+    $('blocoPq').hidden = !s.porque.trim();
+    const pq = lerPorque(s); $('leituraPq').textContent = pq; $('leituraPq').hidden = !pq;
+    qa('[data-t]').forEach((e) => { e.textContent = s[e.dataset.t].trim() || 'nada escrito'; });
     qa('[data-v]').forEach((e) => { const k = e.dataset.v, v = s[k]; e.textContent = v === null ? '–' : v + (k === 'real' || e.closest('.nums') ? '%' : ''); });
     qa('[data-op] button').forEach((b) => b.setAttribute('aria-pressed', String(s[b.parentNode.dataset.op] === b.textContent)));
     $('alta').hidden = !(s.forca >= 70);
@@ -324,7 +366,7 @@ window.App = (() => {
     const d = s.p === null || s.real === null ? null : s.p - s.real;
     $('leitura').hidden = d === null;
     $('leitura').textContent = d === null ? '' : d > 10 ? 'Você superestimou o risco em ' + d + ' pontos.' : d < -10 ? 'Você subestimou o risco em ' + -d + ' pontos.' : 'Sua previsão ficou perto do que aconteceu.';
-    $('metaRev').textContent = [s.passo && 'Teste: ' + s.passo, s.kpi && 'Meta: ' + s.kpi, s.parada && 'Paro ou mudo se: ' + s.parada].filter(Boolean).join('. ');
+    $('metaRev').textContent = [s.escolha && 'Opção: ' + s['op' + s.escolha].trim(), s.premortem.trim() && 'Pré-mortem: ' + s.premortem.trim(), s.passo && 'Teste: ' + s.passo, s.kpi && 'Meta: ' + s.kpi, s.parada && 'Paro ou mudo se: ' + s.parada].filter(Boolean).map((t) => t.replace(/[.\s]+$/, '')).join('. ');
   }
   function erro(msg, campo) { $('erro').textContent = msg; $('erro').hidden = false; $('erro').scrollIntoView({ block: 'center' }); if (campo) $(campo).focus(); }
 
@@ -332,11 +374,17 @@ window.App = (() => {
     const s = atual;
     if (etapa === 1 && !s.problema.trim()) return erro('Escreva o problema em uma frase para continuar.', 'problema');
     if (etapa === 1 && !s.pensamento.trim()) return erro('Escreva uma previsão. É ela que será conferida na revisão.', 'pensamento');
+    if (etapa === 2 && s.status === 'rascunho') {
+      if (listadas(s).length < 2) return erro('Escreva pelo menos duas opções.', s.op1.trim() ? 'op2' : 'op1');
+      if (!s.escolha) return erro('Toque na opção que você vai avaliar.');
+    }
     if (etapa === 3 && [s.p, s.g, s.rev, s.n].includes(null)) return erro('Mova as quatro réguas, mesmo que o valor seja um palpite.');
     if (etapa < 4) return ir(etapa + 1);
     if (etapa === 4) {
       if (!s.problema.trim() || !s.pensamento.trim()) return erro('Faltam o problema e a previsão, na etapa R.');
       if ([s.p, s.g, s.rev, s.n].includes(null)) return erro('Faltam notas na etapa D.');
+      if (s.status === 'rascunho' && (listadas(s).length < 2 || !s.escolha)) return erro('Faltam as opções ou a escolha, na etapa Analisar.');
+      if (s.status === 'rascunho' && !s.porque.trim()) return erro('Escreva por que decidiu assim. Você confere isso na revisão.', 'porque');
       if (!s.passo.trim()) return erro('Escreva o menor passo possível.', 'passo');
       if (!dataOk(s.prazo)) return erro('Escolha um prazo. Sem data, não há revisão.', 'prazo');
       const novo = s.status === 'rascunho'; if (novo) s.status = 'ativa';
@@ -349,6 +397,7 @@ window.App = (() => {
     if (s.status === 'revisada') return home();
     if (s.status !== 'ativa') return erro('Salve a decisão na etapa A antes de revisar.');
     if (s.real === null) return erro('Marque quanto da previsão se confirmou.');
+    if (s.porque.trim() && !s.razao) return erro('Marque se o motivo se confirmou.');
     if (!s.rumo) return erro('Escolha: continuo, ajusto ou paro.');
     s.status = 'revisada'; s.revisado = iso(new Date()); aba = s.licao.trim() ? 'aprend' : 'home'; filtro = ''; home();
   }
@@ -367,11 +416,12 @@ window.App = (() => {
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.id) { const s = itens.find((x) => x.id === b.dataset.id); if (s) abrir(s, s.status === 'rascunho' ? 1 : s.status === 'revisada' || s.prazo <= iso(new Date()) ? 5 : 4); }
+      else if (b.dataset.esc) { atual.escolha = b.dataset.esc; $('erro').hidden = true; salvar(); pintar(); }
       else if (b.dataset.aba) { aba = b.dataset.aba; home(); }
       else if ('f' in b.dataset) { filtro = b.dataset.f; notas(); }
       else if (b.dataset.n) ir(Number(b.dataset.n));
       else if (b.dataset.d) { atual.prazo = $('prazo').value = emDias(Number(b.dataset.d)); salvar(); }
-      else if (b.parentNode.dataset.op) { const k = b.parentNode.dataset.op; atual[k] = atual[k] === b.textContent ? '' : b.textContent; salvar(); pintar(); }
+      else if (b.parentNode.dataset.op) { const k = b.parentNode.dataset.op; atual[k] = atual[k] === b.textContent ? '' : b.textContent; $('erro').hidden = true; salvar(); pintar(); }
       else if ('fecha' in b.dataset) b.closest('dialog').close();
     });
     $('nova').onclick = () => { const s = limpar({ forca: 50 }); itens.unshift(s); salvar(); abrir(s, 1); };
