@@ -98,15 +98,15 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-siz
 .ramo h2{display:flex;align-items:center;gap:10px;font-size:20px}.ramo h2 i{font-style:normal;width:40px;height:40px;border-radius:50%;background:var(--pet);color:#fff;display:grid;place-items:center;font-size:19px}
 .ramo ul{list-style:none;margin:0 0 0 19px;padding:0}.ramo li{position:relative;padding:12px 0 0 26px}
 .ramo li::before{content:"";position:absolute;left:0;top:0;height:24px;width:20px;border:solid var(--lin);border-width:0 0 2px 2px;border-bottom-left-radius:12px}.ramo li:not(:last-child)::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--lin)}
-.ramo li b,.ramo li span{display:block}.ramo li span{font-size:15px;color:var(--mut)}
-.carta{border-radius:18px;padding:20px;background:var(--card);display:flex;flex-direction:column;gap:16px}.carta b{font-size:25px;line-height:1.18;font-weight:800;text-wrap:balance}.carta span{font-size:15px}.carta.p{background:var(--pet);color:#fff}.carta.l{background:var(--act);color:#fff}
+.ramo li b,.ramo li span{display:block;overflow-wrap:anywhere}.ramo li span{font-size:15px;color:var(--mut)}
+.carta{width:100%;border:0;text-align:left;overflow-wrap:anywhere;border-radius:18px;padding:20px;background:var(--card);display:flex;flex-direction:column;gap:16px}.carta b{font-size:25px;line-height:1.18;font-weight:800;text-wrap:balance}.carta span{font-size:15px}.carta.p{background:var(--pet);color:#fff}.carta.l{background:var(--act);color:#fff}
 #chips{display:flex;gap:6px}#chips button{width:44px;padding:0;border-radius:22px;border:1.5px solid var(--lin);background:none;font-weight:800}#chips button:first-child{width:60px}#chips [aria-pressed=true]{background:var(--pet);border-color:var(--pet);color:#fff}
 </style>
 <main class="tela" id="mapa" hidden>
   <div class="corpo">
     <header><p style="font-weight:700;color:var(--petx)">RADAR</p><h1>Mapa do método</h1></header>
     <div class="duas" role="group" aria-label="Forma de ver"><button data-ver="mapa">Mapa</button><button data-ver="frases">Frases</button></div>
-    <div class="passo" id="vMapa"><p class="lema">Quem falha em planejar, planeja falhar.</p><div id="roda" role="group" aria-label="Etapas do método"></div><div class="passo" id="ramos" aria-live="polite"></div></div>
+    <div class="passo" id="vMapa"><p class="lema" id="lema"></p><div id="roda" role="group" aria-label="Etapas do método"></div><div class="passo" id="ramos" aria-live="polite"></div></div>
     <div class="passo" id="vFrases" hidden><div id="chips" role="group" aria-label="Filtrar por etapa"></div><div class="lista" id="cartas"></div></div>
   </div>
 </main>
@@ -225,6 +225,14 @@ dialog .lista{gap:14px}
 <button type="button" data-mod="B"><svg width="50" height="70" viewBox="0 0 50 70" aria-hidden="true"><path stroke="#10292B" stroke-width="1.5" d="M4 10h42M4 22h42M4 34h42M4 48h42M4 60h42"/><path fill="#0F5257" d="M5 13h5v6H5zM5 25h5v6H5zM5 37h5v6H5zM5 51h5v6H5zM5 63h5v5H5z"/><path stroke="#9FB2AF" d="M15 14h31M15 18h31M15 26h31M15 30h31M15 38h31M15 42h31M15 52h31M15 56h31M15 64h31"/></svg>Ficha</button>
 <button type="button" data-mod="C"><svg width="70" height="50" viewBox="0 0 70 50" aria-hidden="true"><path fill="#10292B" d="M4 4h36v4H4z"/><path fill="#DCE5E3" d="M4 12h11v34H4zM17 12h11v34H17zM30 12h11v34H30z"/><path fill="#C2410C" d="M43 12h11v34H43z"/><path fill="#0F5257" d="M56 12h11v34H56z"/></svg>Painel</button>
 </div><p class="erro" id="pdfErro" role="alert" hidden></p><button class="bt" id="baixar">Baixar PDF</button><button class="bt sec" id="mandar" hidden>Compartilhar</button><button class="link" data-fecha>Fechar</button></div></dialog>
+<dialog id="dFrase" aria-labelledby="dfT"><div class="lista"><h2 id="dfT">Editar frase</h2>
+<label class="campo">Frase<textarea id="fTxt" rows="2" maxlength="120"></textarea></label>
+<label class="campo">Explicação<textarea id="fExp" rows="2" maxlength="200" placeholder="Opcional"></textarea></label>
+<div class="campo" id="fEtapa"><span id="lbEt">Etapa</span><div class="ops" id="fOps" role="group" aria-labelledby="lbEt"></div></div>
+<p class="erro" id="fErro" role="alert" hidden></p>
+<button class="bt" id="fSalvar">Salvar</button><button class="bt sec" id="fNova">Criar nova frase</button>
+<div class="lin"><button class="link" id="fExcluir">Excluir</button><button class="link" data-fecha>Cancelar</button></div>
+<button class="link" id="fOrig">Voltar às frases originais</button></div></dialog>
 <dialog id="dExc" aria-labelledby="deT"><div class="lista"><h2 id="deT">Excluir esta decisão?</h2><p>Não dá para desfazer.</p><button class="bt" id="excSim">Excluir</button><button class="bt sec" data-fecha>Manter</button></div></dialog>
 
 <script>
@@ -563,6 +571,35 @@ window.App = (() => {
     [['Possível não é provável', 'Quase tudo é possível. Pouco é provável.'], ['Risco: chance e gravidade', 'Olhe os dois juntos.'], ['Não agir também tem custo', 'Esperar é uma decisão.'], ['Ação gera consequência', 'Pense em 1, 2 e 3 antes.']],
     [['Foco no que pode fazer', 'Pessoas e recursos ao seu alcance.'], ['Evite o hábito de evitar', 'O alívio de agora cobra depois.'], ['Prazo, MPV e KPI', 'Quando, o menor passo e como medir.'], ['Só informe o essencial', 'Quando não dá para confiar.']],
     [['Teste previsões', 'Problema, previsão, experimento, resultado.'], ['Ação vence pensamento', 'Só a prática responde certas dúvidas.'], ['Propósito faz ver oportunidades', 'Volte ao porquê.']]];
+  const CHAVE_F = 'radar.frases.v1', originais = () => [{ e: -1, t: LEMA, x: 'A ideia que abre o método.' }, ...IDEIAS.flatMap((l, e) => l.map(([t, x]) => ({ e, t, x })))];
+  let frases = originais(), fAtual = -1, fE = 0, fConf = '';
+  function carregarFrases() {
+    try {
+      const d = JSON.parse(localStorage.getItem(CHAVE_F)); if (!Array.isArray(d)) return;
+      let abre = false;
+      frases = d.slice(0, 500).filter((f) => f && typeof f.t === 'string' && f.t.trim() && Number.isInteger(f.e) && f.e >= -1 && f.e < 5 && (f.e > -1 || !abre) && (f.e > -1 || (abre = true)))
+        .map((f) => ({ e: f.e, t: f.t.slice(0, 120), x: typeof f.x === 'string' ? f.x.slice(0, 200) : '' }));
+      if (!abre) frases.unshift(originais()[0]);
+    } catch (e) { /* sem dados válidos: fica com as originais */ }
+  }
+  function gravarFrases() { try { localStorage.setItem(CHAVE_F, JSON.stringify(frases)); } catch (e) { $('semGravar').hidden = false; } pintarMapa(); }
+  function pedeConf(id, txt) { if (fConf === id) { fConf = ''; return true; } rotulos(); fConf = id; $(id).textContent = txt; return false; }
+  function rotulos() { fConf = ''; $('fExcluir').textContent = 'Excluir'; $('fOrig').textContent = 'Voltar às frases originais'; }
+  function pintarEtapa() { $('fOps').innerHTML = NOMES.map((nome, i) => '<button type="button" data-et="' + i + '" aria-pressed="' + (fE === i) + '">' + nome + '</button>').join(''); }
+  function abrirFrase(i) {
+    const f = frases[i] || { t: '', x: '', e: foco < 0 ? 0 : foco }; fAtual = frases[i] ? i : -1; fE = f.e; rotulos();
+    $('dfT').textContent = fAtual < 0 ? 'Nova frase' : 'Editar frase'; $('fTxt').value = f.t; $('fExp').value = f.x; $('fErro').hidden = true;
+    $('fEtapa').hidden = $('fExcluir').hidden = f.e < 0; if (fAtual < 0) $('fExcluir').hidden = true; $('fNova').hidden = fAtual < 0;
+    pintarEtapa(); if (!$('dFrase').open) $('dFrase').showModal(); if (fAtual < 0) $('fTxt').focus();
+  }
+  function salvarFrase() {
+    const f = { e: fE, t: $('fTxt').value.trim(), x: $('fExp').value.trim() };
+    if (!f.t) { $('fErro').textContent = 'Escreva a frase.'; $('fErro').hidden = false; return; }
+    if (fAtual < 0) frases.push(f); else frases[fAtual] = f;
+    if (foco > -1 && f.e !== foco) foco = -1;
+    $('dFrase').close(); gravarFrases();
+  }
+  const ponto = (t) => /[.?!…]$/.test(t) ? t : t + '.';
   let ver = 'mapa', foco = -1;
   function pintarMapa() {
     const press = (v) => ' aria-pressed="' + v + '"', mostra = NOMES.map((_, i) => i).filter((i) => foco < 0 || foco === i);
@@ -572,10 +609,11 @@ window.App = (() => {
     $('roda').innerHTML = '<svg viewBox="0 0 350 262" preserveAspectRatio="none" aria-hidden="true">' + pt.map(([x, y], i) => '<path' + (foco === i ? ' class="on"' : '') + ' d="M175 127Q' + ((175 + x) / 2).toFixed(0) + ' ' + (i ? 127 : ((127 + y) / 2).toFixed(0)) + ' ' + x.toFixed(0) + ' ' + y.toFixed(0) + '"/>').join('') + '</svg>'
       + '<button class="meio" data-foco="-1"' + press(foco < 0) + ' style="left:50%;top:' + (127 / 2.62).toFixed(1) + '%">' + (foco < 0 ? 'Decidir' : 'Ver tudo') + '</button>'
       + pt.map(([x, y], i) => '<button data-foco="' + i + '"' + press(foco === i) + ' style="left:' + (x / 3.5).toFixed(1) + '%;top:' + (y / 2.62).toFixed(1) + '%"><b>' + NOMES[i][0] + '</b><span>' + NOMES[i] + '</span></button>').join('');
-    $('ramos').innerHTML = mostra.map((i) => '<section class="ramo"><h2><i aria-hidden="true">' + NOMES[i][0] + '</i>' + NOMES[i] + '</h2><ul>' + IDEIAS[i].map(([a, b]) => '<li><b>' + a + '</b><span>' + b + '</span></li>').join('') + '</ul></section>').join('');
+    $('ramos').innerHTML = mostra.map((i) => '<section class="ramo"><h2><i aria-hidden="true">' + NOMES[i][0] + '</i>' + NOMES[i] + '</h2><ul>' + (frases.filter((f) => f.e === i).map((f) => '<li><b>' + esc(f.t) + '</b>' + (f.x ? '<span>' + esc(f.x) + '</span>' : '') + '</li>').join('') || '<li><span>Nenhuma frase nesta etapa.</span></li>') + '</ul></section>').join('');
     $('chips').innerHTML = '<button data-foco="-1"' + press(foco < 0) + '>Tudo</button>' + NOMES.map((nome, i) => '<button data-foco="' + i + '" aria-label="' + nome + '"' + press(foco === i) + '>' + nome[0] + '</button>').join('');
-    const cartas = mostra.flatMap((i) => IDEIAS[i].map(([a, b]) => [a, NOMES[i] + '. ' + b])); if (foco < 0) cartas.unshift([LEMA, 'A ideia que abre o método.']);
-    $('cartas').innerHTML = cartas.map(([a, b], i) => '<div class="carta ' + ['p', '', 'l', ''][i % 4] + '"><b>' + a + (/\?$/.test(a) ? '' : '.') + '</b><span>' + b + '</span></div>').join('');
+    $('lema').textContent = ponto((frases.find((f) => f.e < 0) || { t: LEMA }).t);
+    const cartas = (foco < 0 ? [-1, ...mostra] : mostra).flatMap((e) => frases.map((f, n) => [f, n]).filter(([f]) => f.e === e));
+    $('cartas').innerHTML = cartas.map(([f, n], i) => '<button type="button" class="carta ' + ['p', '', 'l', ''][i % 4] + '" data-frase="' + n + '"><b>' + esc(ponto(f.t)) + '</b><span>' + esc([f.e < 0 ? '' : NOMES[f.e] + '.', f.x].filter(Boolean).join(' ')) + '</span></button>').join('') || '<button type="button" class="carta" data-frase="-1"><b>Nenhuma frase aqui.</b><span>Toque para criar.</span></button>';
   }
   function notas() {
     const todas = itens.filter((s) => s.status === 'revisada' && s.licao.trim()).sort((a, b) => b.revisado.localeCompare(a.revisado));
@@ -710,6 +748,8 @@ window.App = (() => {
       if (b.dataset.mod) { modelo = b.dataset.mod; marcarModelo(); $('pdfErro').hidden = true; }
       else if (b.dataset.id) { const s = itens.find((x) => x.id === b.dataset.id); if (s) abrir(s, s.status === 'rascunho' ? 1 : s.status === 'revisada' || s.prazo <= iso(new Date()) ? 5 : 4); }
       else if (b.dataset.esc) { atual.escolha = b.dataset.esc; $('erro').hidden = true; salvar(); pintar(); }
+      else if (b.dataset.frase) abrirFrase(Number(b.dataset.frase));
+      else if (b.dataset.et) { fE = Number(b.dataset.et); pintarEtapa(); document.querySelector('[data-et="' + fE + '"]').focus(); }
       else if (b.dataset.ver) { ver = b.dataset.ver; pintarMapa(); }
       else if (b.dataset.foco) { const f = Number(b.dataset.foco), onde = b.closest('#roda') ? '#roda' : '#chips'; foco = foco === f ? -1 : f; pintarMapa(); document.querySelector(onde + ' [data-foco="' + f + '"]').focus({ preventScroll: true }); }
       else if (b.dataset.aba) { aba = b.dataset.aba; home(); }
@@ -725,7 +765,10 @@ window.App = (() => {
     $('voltar').onclick = home; $('avancar').onclick = avancar;
     $('excluir').onclick = () => $('dExc').showModal();
     $('excSim').onclick = () => { itens = itens.filter((x) => x !== atual); $('dExc').close(); home(); };
-    pintarMapa();
+    $('fSalvar').onclick = salvarFrase; $('fNova').onclick = () => abrirFrase(-1);
+    $('fExcluir').onclick = () => { if (pedeConf('fExcluir', 'Tocar de novo para excluir')) { frases.splice(fAtual, 1); $('dFrase').close(); gravarFrases(); } };
+    $('fOrig').onclick = () => { if (pedeConf('fOrig', 'Isso apaga suas mudanças. Tocar de novo para confirmar')) { frases = originais(); $('dFrase').close(); gravarFrases(); } };
+    carregarFrases(); pintarMapa();
     home();
     instalacao();
   }
