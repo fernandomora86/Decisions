@@ -30,7 +30,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-heigh
 .link{background:none;border:0;padding:0 4px;color:var(--petx);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .mut{color:var(--mut);font-size:15px}
 .campo{display:flex;flex-direction:column;gap:6px;font-weight:650}
-.campo textarea,.campo input:not([type=range]),dialog textarea{width:100%;font-size:16px;font-weight:400;background:var(--card);border:1px solid var(--lin);border-radius:12px;padding:12px;min-height:48px;resize:vertical}
+.campo textarea,.campo input:not([type=range]){width:100%;font-size:16px;font-weight:400;background:var(--card);border:1px solid var(--lin);border-radius:12px;padding:12px;min-height:48px;resize:vertical}
 .campo ::placeholder{color:var(--mut);opacity:1}
 .campo [readonly]{border-style:dashed}
 .erro{color:var(--actx);font-weight:600}
@@ -67,10 +67,30 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-siz
     </section>
     <details id="secHist" hidden><summary id="histT"></summary><div class="lista" id="lHist"></div></details>
     <section class="item" id="secInst" hidden><b>Instalar no celular</b><p class="mut" id="instT" style="margin:4px 0 12px">Abre em tela cheia e funciona sem internet.</p><button class="bt sec" id="instalar">Instalar</button></section>
-    <p><button class="link" id="abreBackup">Backup dos dados</button></p>
   </div>
-  <div class="pe"><button class="bt" id="nova">Nova decisão</button></div>
+  <div class="pe" id="peHome"><button class="bt" id="nova">Nova decisão</button></div>
 </main>
+
+<style>
+#home,#aprend{padding-bottom:65px}#peHome{bottom:65px;padding-bottom:12px}
+#abas{position:fixed;bottom:0;left:0;right:0;height:65px;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--tr)}
+#abas button{flex:1;max-width:240px;background:none;border:0;padding:0;font-size:14px;font-weight:500;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#abas [aria-current]{color:var(--actx);font-weight:700}
+.nota{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--tr);padding:14px 0}
+.nota b{display:block;font-size:18px;line-height:1.35;font-weight:650;white-space:pre-line;overflow-wrap:anywhere}.nota span{display:block;margin-top:4px;font-size:15px;color:var(--mut);overflow-wrap:anywhere}
+</style>
+<main class="tela" id="aprend" hidden>
+  <div class="corpo">
+    <header><p style="font-weight:700;color:var(--petx)">RADAR</p><h1>O que aprendi</h1></header>
+    <p class="mut" id="semNota">Nenhuma frase ainda. Elas aparecem aqui quando você revisa uma decisão e preenche "O que aprendi".</p>
+    <div class="ops" id="filtro" role="group" aria-label="Filtrar por emoção"></div>
+    <div id="lNotas"></div>
+  </div>
+</main>
+<nav id="abas" aria-label="Seções">
+  <button data-aba="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Decisões</button>
+  <button data-aba="aprend"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg>Aprendizados</button>
+</nav>
 
 <style>
 .topo{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 0}
@@ -80,6 +100,8 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-siz
 .passo{display:flex;flex-direction:column;gap:20px}
 blockquote{margin:0;font-size:21px;font-weight:700;line-height:1.3;color:var(--petx);overflow-wrap:anywhere}
 .regua{display:block;font-weight:650}.regua small{display:flex;justify-content:space-between;font-size:14px;font-weight:400;color:var(--mut)}
+.regua em{display:block;font-style:normal;font-weight:400;font-size:15px;margin-top:2px}
+.leitura{background:var(--card);border:1px solid var(--tr);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .reguas{display:flex;flex-direction:column;gap:14px}
 #radar{display:block;width:100%;max-width:350px;margin:auto}
 #radar text{fill:var(--ink);font-size:14px}
@@ -100,7 +122,7 @@ dialog .lista{gap:14px}
       <label class="campo">Qual é o problema, em uma frase?<textarea id="problema" data-k="problema" rows="2" maxlength="300" placeholder="Meu problema é..."></textarea></label>
       <div class="campo"><span id="lbEmo">O que você sente?</span><div class="ops" data-op="emocao" role="group" aria-labelledby="lbEmo"></div></div>
       <label class="campo"><span class="lin"><span>Intensidade</span><span data-v="forca"></span></span><input type="range" id="forca" data-k="forca" min="0" max="100" step="5"></label>
-      <label class="campo">O que você prevê que vai acontecer de ruim?<textarea id="pensamento" data-k="pensamento" rows="2" maxlength="300" placeholder="Vão..., vai dar..., eu vou..."></textarea></label>
+      <label class="campo">Previsão<textarea id="pensamento" data-k="pensamento" rows="2" maxlength="300" placeholder="Vão..., vai dar..., eu vou..."></textarea></label>
       <p class="aviso" id="alta" hidden>Emoção alta infla as notas de risco. Se der, faça a etapa D só depois de baixar.</p>
     </section>
 
@@ -109,13 +131,14 @@ dialog .lista{gap:14px}
       <div class="campo"><span id="lbTipo">Isso é o quê?</span><div class="ops tres" data-op="tipo" role="group" aria-labelledby="lbTipo"></div><p class="mut" id="dica" style="font-weight:400"></p></div>
       <label class="campo">Evidências a favor<textarea id="favor" data-k="favor" rows="2" maxlength="1000" placeholder="O que eu vi ou medi"></textarea></label>
       <label class="campo">Evidências contra<textarea id="contra" data-k="contra" rows="2" maxlength="1000" placeholder="O que não combina com isso"></textarea></label>
-      <label class="campo">O que diria ao seu melhor amigo?<textarea id="amigo" data-k="amigo" rows="2" maxlength="1000"></textarea></label>
+      <label class="campo">Pensamentos alternativos<textarea id="amigo" data-k="amigo" rows="2" maxlength="1000" placeholder="De que outro jeito dá para ver isso?"></textarea></label>
     </section>
 
     <section class="passo" data-passo="3" hidden>
       <svg id="radar" viewBox="0 0 350 204" role="img" aria-label="Radar das quatro notas"><g fill="none" stroke="var(--lin)"><circle cx="175" cy="102" r="76" fill="var(--card)"/><circle cx="175" cy="102" r="50"/><circle cx="175" cy="102" r="25"/><path d="M175 26V178M99 102H251"/></g><polygon id="poli" points="175,102" fill="var(--actx)" fill-opacity=".25" stroke="var(--actx)" stroke-width="2.5" stroke-linejoin="round"/><text x="175" y="16" text-anchor="middle">Chance</text><text x="259" y="107">Gravidade</text><text x="175" y="198" text-anchor="middle">Difícil voltar atrás</text><text x="91" y="107" text-anchor="end">Não agir</text></svg>
       <p class="mut">Previsão: <span data-t="pensamento"></span></p>
       <div class="reguas" id="reguas"></div>
+      <div class="leitura" id="explica" aria-live="polite" hidden><h2>O que suas notas mostram</h2><p id="exRisco"></p><p id="exPeso"></p><p id="exEmo" hidden></p><p><b>Caminho: <span id="exCam"></span></b></p></div>
       <p class="mut" id="travada" hidden>Notas travadas: a decisão já foi salva. Mudar a previsão depois do resultado estragaria a comparação.</p>
     </section>
 
@@ -145,7 +168,6 @@ dialog .lista{gap:14px}
 
 <dialog id="dSalvo" aria-labelledby="dsT"><div class="lista"><h2 id="dsT">Decisão salva</h2><p id="dsX"></p><a class="bt" id="agenda" target="_blank" rel="noopener noreferrer">Pôr na Google Agenda</a><p class="mut">O evento leva só o título "Revisar decisão no RADAR". Nada do que você escreveu sai do aparelho.</p><button class="bt sec" data-fecha>Fechar</button></div></dialog>
 <dialog id="dExc" aria-labelledby="deT"><div class="lista"><h2 id="deT">Excluir esta decisão?</h2><p>Não dá para desfazer.</p><button class="bt" id="excSim">Excluir</button><button class="bt sec" data-fecha>Manter</button></div></dialog>
-<dialog id="dBack" aria-labelledby="dbT"><div class="lista"><h2 id="dbT">Backup dos dados</h2><p class="mut">Os dados ficam só neste navegador. Copie o texto e guarde num lugar seu. Para restaurar, cole aqui.</p><textarea id="backTxt" rows="6" aria-label="Texto do backup" spellcheck="false"></textarea><p id="backMsg" role="status" style="font-weight:650"></p><button class="bt" id="copiar">Copiar backup</button><button class="bt sec" id="restaurar">Restaurar o texto colado</button><button class="link" data-fecha>Fechar</button></div></dialog>
 
 <script>
 window.App = (() => {
@@ -162,7 +184,7 @@ window.App = (() => {
     ['n', 'Gravidade de não agir', 'Nada muda', 'Custa caro']];
   const TEXTOS = { problema: 300, pensamento: 300, favor: 1000, contra: 1000, amigo: 1000, passo: 300, kpi: 120, parada: 300, planob: 300, licao: 1000 };
   const NUMS = ['forca', 'p', 'g', 'rev', 'n', 'real'];
-  let itens = [], atual = null, etapa = 0, grava = true;
+  let itens = [], atual = null, etapa = 0, grava = true, aba = 'home', filtro = '';
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -208,6 +230,24 @@ window.App = (() => {
     return ['Espere e busque informação', 'É difícil de desfazer e esperar custa menos.'];
   }
 
+  /* Explicação de cada nota: usa a primeira faixa em que o valor cabe. */
+  const FAIXAS = {
+    p: [[20, 'Pouco provável. Pode acontecer, mas não é o esperado.'], [45, 'Mais fácil não acontecer do que acontecer.'], [55, 'Meio a meio: você ainda não sabe.'], [80, 'Mais fácil acontecer do que não. Prepare-se.'], [100, 'Quase certo, na sua opinião. Que fato sustenta isso?']],
+    g: [[25, 'É um incômodo. Passa.'], [45, 'Atrapalha, mas você se recupera.'], [69, 'Pesa: custa dinheiro, tempo ou relação.'], [100, 'Muito grave. Proteja-se antes de agir.']],
+    rev: [[30, 'Quase sem volta. Decida devagar.'], [49, 'Dá para voltar, mas sai caro.'], [70, 'Dá para voltar com algum custo.'], [100, 'Fácil de desfazer. Errar aqui sai barato.']],
+    n: [[25, 'Esperar não custa quase nada.'], [55, 'Esperar tem um custo, mas dá para aguentar.'], [100, 'Ficar parado já custa caro.']]
+  };
+  const faixa = (k, v) => v === null ? '' : FAIXAS[k].find((f) => v <= f[0])[1];
+  function explicar(s) {
+    const pa = s.p >= 50, ga = s.g >= 50;
+    return {
+      risco: pa && ga ? 'Risco alto: é provável e pesa.' : pa ? 'Provável, mas leve: se acontecer, você aguenta.' : ga ? 'Improvável, mas sério: não ignore e tenha um plano B.' : 'Risco baixo: improvável e leve.',
+      peso: (s.n > s.g ? 'Não agir (' + s.n + ') pesa mais do que a previsão acontecer (' + s.g + ')' : s.n < s.g ? 'A previsão acontecer (' + s.g + ') pesa mais do que não agir (' + s.n + ')' : 'Agir e não agir pesam igual (' + s.g + ')')
+        + (s.rev >= 50 ? ', e dá para voltar atrás.' : ', e é difícil voltar atrás.'),
+      emocao: s.forca >= 70 && s.p >= 70 ? 'Sua emoção está alta (' + s.forca + '). Confira se a chance não está inflada.' : ''
+    };
+  }
+
   function cartao(s, venc) {
     const sub = s.status === 'rascunho' ? 'Rascunho, falta concluir'
       : s.status === 'revisada' ? 'Previu ' + s.p + '%, aconteceu ' + s.real + '%' + (s.rumo ? '. ' + s.rumo : '')
@@ -233,11 +273,24 @@ window.App = (() => {
       $('calT').textContent = c.length < 5 ? 'Média de ' + c.length + (c.length === 1 ? ' decisão' : ' decisões') + '. Com menos de 5, não tire conclusão.'
         : 'Média de ' + c.length + ' decisões. ' + (p - r > 10 ? 'Você tende a prever pior do que acontece.' : r - p > 10 ? 'Você tende a prever melhor do que acontece.' : 'Suas previsões estão calibradas.');
     }
-    $('ficha').hidden = true; $('home').hidden = false; scrollTo(0, 0);
+    notas();
+    $('ficha').hidden = true; $('abas').hidden = false;
+    $('home').hidden = aba !== 'home'; $('aprend').hidden = aba !== 'aprend';
+    qa('[data-aba]').forEach((b) => { if (b.dataset.aba === aba) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    scrollTo(0, 0);
+  }
+  function notas() {
+    const todas = itens.filter((s) => s.status === 'revisada' && s.licao.trim()).sort((a, b) => b.revisado.localeCompare(a.revisado));
+    const emo = OPS.emocao.filter((e) => todas.some((s) => s.emocao === e));
+    if (!emo.includes(filtro)) filtro = '';
+    $('semNota').hidden = todas.length > 0;
+    $('filtro').hidden = emo.length < 2;
+    $('filtro').innerHTML = ['', ...emo].map((e) => '<button data-f="' + e + '" aria-pressed="' + (e === filtro) + '">' + (e || 'Todas') + '</button>').join('');
+    $('lNotas').innerHTML = todas.filter((s) => !filtro || s.emocao === filtro).map((s) => '<button class="nota" data-id="' + esc(s.id) + '"><b>' + esc(s.licao.trim()) + '</b><span>' + esc(s.problema) + ', ' + dataBR(s.revisado) + '</span></button>').join('');
   }
 
   function abrir(s, n) {
-    atual = s; $('home').hidden = true; $('ficha').hidden = false;
+    atual = s; $('home').hidden = $('aprend').hidden = $('abas').hidden = true; $('ficha').hidden = false;
     qa('[data-k]').forEach((e) => { const v = s[e.dataset.k]; e.value = e.type === 'range' ? (v ?? 50) : v; });
     const fixo = s.status !== 'rascunho';
     qa('#reguas input').forEach((e) => { e.disabled = fixo; });
@@ -262,9 +315,15 @@ window.App = (() => {
     $('dica').textContent = DICAS[s.tipo] || '';
     const k = .76, v = (x) => (x ?? 0) * k;
     $('poli').setAttribute('points', [[175, 102 - v(s.p)], [175 + v(s.g), 102], [175, 102 + (s.rev === null ? 0 : (100 - s.rev) * k)], [175 - v(s.n), 102]].map((a) => a.join(',')).join(' '));
-    const c = conselho(s); $('consT').textContent = c[0]; $('consX').textContent = c[1];
+    REGUAS.forEach(([r]) => { $('ex-' + r).textContent = faixa(r, s[r]); });
+    const completo = ![s.p, s.g, s.rev, s.n].includes(null);
+    $('explica').hidden = !completo;
+    const c = conselho(s);
+    if (completo) { const x = explicar(s); $('exRisco').textContent = x.risco; $('exPeso').textContent = x.peso; $('exEmo').textContent = x.emocao; $('exEmo').hidden = !x.emocao; $('exCam').textContent = c[0]; }
+    $('consT').textContent = c[0]; $('consX').textContent = c[1];
     const d = s.p === null || s.real === null ? null : s.p - s.real;
-    $('leitura').textContent = d === null ? 'Mova a régua para comparar.' : d > 10 ? 'Você superestimou o risco em ' + d + ' pontos.' : d < -10 ? 'Você subestimou o risco em ' + -d + ' pontos.' : 'Sua previsão ficou perto do que aconteceu.';
+    $('leitura').hidden = d === null;
+    $('leitura').textContent = d === null ? '' : d > 10 ? 'Você superestimou o risco em ' + d + ' pontos.' : d < -10 ? 'Você subestimou o risco em ' + -d + ' pontos.' : 'Sua previsão ficou perto do que aconteceu.';
     $('metaRev').textContent = [s.passo && 'Teste: ' + s.passo, s.kpi && 'Meta: ' + s.kpi, s.parada && 'Paro ou mudo se: ' + s.parada].filter(Boolean).join('. ');
   }
   function erro(msg, campo) { $('erro').textContent = msg; $('erro').hidden = false; $('erro').scrollIntoView({ block: 'center' }); if (campo) $(campo).focus(); }
@@ -284,30 +343,20 @@ window.App = (() => {
       const fim = new Date(s.prazo + 'T12:00:00'); fim.setDate(fim.getDate() + 1);
       $('agenda').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Revisar decisão no RADAR') + '&dates=' + s.prazo.replace(/-/g, '') + '/' + iso(fim).replace(/-/g, '');
       $('dsX').textContent = 'Revisão em ' + dataBR(s.prazo) + '. Este app não manda notificação, então ponha na agenda.';
-      const revisada = s.status === 'revisada'; home(); if (!revisada) $('dSalvo').showModal();
+      const revisada = s.status === 'revisada'; if (!revisada) aba = 'home'; home(); if (!revisada) $('dSalvo').showModal();
       return;
     }
     if (s.status === 'revisada') return home();
     if (s.status !== 'ativa') return erro('Salve a decisão na etapa A antes de revisar.');
     if (s.real === null) return erro('Marque quanto da previsão se confirmou.');
     if (!s.rumo) return erro('Escolha: continuo, ajusto ou paro.');
-    s.status = 'revisada'; s.revisado = iso(new Date()); home();
-  }
-
-  function restaurar() {
-    const t = $('backTxt').value, msg = (m) => { $('backMsg').textContent = m; };
-    if (t.length > 2e6) return msg('Texto grande demais.');
-    let d; try { d = JSON.parse(t); } catch (e) { return msg('Esse texto não é um backup válido.'); }
-    if (!d || !Array.isArray(d.itens)) return msg('Esse texto não é um backup do RADAR.');
-    const novos = d.itens.slice(0, 2000).map(limpar).filter(Boolean), mapa = new Map(itens.map((x) => [x.id, x]));
-    novos.forEach((x) => mapa.set(x.id, x)); itens = [...mapa.values()];
-    home(); msg('Restauradas: ' + novos.length + '. Foram somadas às que já estavam aqui.');
+    s.status = 'revisada'; s.revisado = iso(new Date()); aba = s.licao.trim() ? 'aprend' : 'home'; filtro = ''; home();
   }
 
   function iniciar() {
     carregar();
     qa('[data-op]').forEach((g) => { g.innerHTML = OPS[g.dataset.op].map((o) => '<button type="button">' + o + '</button>').join(''); });
-    $('reguas').innerHTML = REGUAS.map(([k, nome, a, b]) => '<label class="regua"><span class="lin"><span>' + nome + '</span><span data-v="' + k + '"></span></span><input type="range" id="' + k + '" data-k="' + k + '" min="0" max="100" step="5"><small><span>' + a + '</span><span>' + b + '</span></small></label>').join('');
+    $('reguas').innerHTML = REGUAS.map(([k, nome, a, b]) => '<label class="regua"><span class="lin"><span>' + nome + '</span><span data-v="' + k + '"></span></span><input type="range" id="' + k + '" data-k="' + k + '" min="0" max="100" step="5"><small><span>' + a + '</span><span>' + b + '</span></small><em id="ex-' + k + '"></em></label>').join('');
     const mudou = (e) => {
       const k = e.target.dataset && e.target.dataset.k; if (!k || !atual) return;
       atual[k] = e.target.type === 'range' ? Number(e.target.value) : e.target.value; $('erro').hidden = true; salvar(); pintar();
@@ -318,6 +367,8 @@ window.App = (() => {
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.id) { const s = itens.find((x) => x.id === b.dataset.id); if (s) abrir(s, s.status === 'rascunho' ? 1 : s.status === 'revisada' || s.prazo <= iso(new Date()) ? 5 : 4); }
+      else if (b.dataset.aba) { aba = b.dataset.aba; home(); }
+      else if ('f' in b.dataset) { filtro = b.dataset.f; notas(); }
       else if (b.dataset.n) ir(Number(b.dataset.n));
       else if (b.dataset.d) { atual.prazo = $('prazo').value = emDias(Number(b.dataset.d)); salvar(); }
       else if (b.parentNode.dataset.op) { const k = b.parentNode.dataset.op; atual[k] = atual[k] === b.textContent ? '' : b.textContent; salvar(); pintar(); }
@@ -327,13 +378,6 @@ window.App = (() => {
     $('voltar').onclick = home; $('avancar').onclick = avancar;
     $('excluir').onclick = () => $('dExc').showModal();
     $('excSim').onclick = () => { itens = itens.filter((x) => x !== atual); $('dExc').close(); home(); };
-    $('abreBackup').onclick = () => { $('backTxt').value = JSON.stringify({ v: 1, itens }); $('backMsg').textContent = ''; $('dBack').showModal(); };
-    $('copiar').onclick = async () => {
-      const t = JSON.stringify({ v: 1, itens }); $('backTxt').value = t;
-      try { await navigator.clipboard.writeText(t); $('backMsg').textContent = 'Copiado. Cole num lugar seguro.'; }
-      catch (e) { $('backTxt').select(); $('backMsg').textContent = 'O navegador bloqueou a cópia. O texto está selecionado: copie por ele.'; }
-    };
-    $('restaurar').onclick = restaurar;
     home();
     instalacao();
   }
