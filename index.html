@@ -183,6 +183,7 @@ dialog .lista{gap:14px}
       <div class="campo"><span id="lbRumo">E agora?</span><div class="ops tres" data-op="rumo" role="group" aria-labelledby="lbRumo"></div></div>
       <label class="campo">O que aprendi<textarea id="licao" data-k="licao" rows="3" maxlength="1000"></textarea></label>
     </section>
+    <p id="linhaPdf" hidden><button class="bt sec" id="abrePdf">Gerar PDF</button></p>
     <p class="erro" id="erro" role="alert" hidden></p>
     <p><button class="link" id="excluir">Excluir esta decisão</button></p>
   </div>
@@ -190,7 +191,186 @@ dialog .lista{gap:14px}
 </main>
 
 <dialog id="dSalvo" aria-labelledby="dsT"><div class="lista"><h2 id="dsT">Decisão salva</h2><p id="dsX"></p><a class="bt" id="agenda" target="_blank" rel="noopener noreferrer">Pôr na Google Agenda</a><p class="mut">O evento leva só o título "Revisar decisão no RADAR". Nada do que você escreveu sai do aparelho.</p><button class="bt sec" data-fecha>Fechar</button></div></dialog>
+<style>
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mods button{background:var(--card);border:2px solid var(--tr);border-radius:12px;padding:10px 4px;font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px}.mods [aria-pressed=true]{border-color:var(--actx)}
+.mods svg{border:1px solid #C9D5D3;background:#fff}
+</style>
+<dialog id="dPdf" aria-labelledby="dpT"><div class="lista"><h2 id="dpT">Gerar PDF</h2><p class="mut" id="dpX">Escolha o modelo.</p>
+<div class="mods" id="mods" role="group" aria-label="Modelo do PDF">
+<button type="button" data-mod="A"><svg width="50" height="70" viewBox="0 0 50 70" aria-hidden="true"><path fill="#0F5257" d="M0 0h50v14H0zM0 62h50v8H0z"/><path fill="#EEF2F1" d="M0 14h50v8H0z"/><path stroke="#9FB2AF" stroke-width="2" d="M5 28h17M5 33h17M5 38h17M5 43h17M28 46h17M28 51h17M28 56h17"/><path fill="#C2410C" d="m36 26 8 7-8 5-6-5z"/></svg>Relatório</button>
+<button type="button" data-mod="B"><svg width="50" height="70" viewBox="0 0 50 70" aria-hidden="true"><path stroke="#10292B" stroke-width="1.5" d="M4 10h42M4 22h42M4 34h42M4 48h42M4 60h42"/><path fill="#0F5257" d="M5 13h5v6H5zM5 25h5v6H5zM5 37h5v6H5zM5 51h5v6H5zM5 63h5v5H5z"/><path stroke="#9FB2AF" d="M15 14h31M15 18h31M15 26h31M15 30h31M15 38h31M15 42h31M15 52h31M15 56h31M15 64h31"/></svg>Ficha</button>
+<button type="button" data-mod="C"><svg width="70" height="50" viewBox="0 0 70 50" aria-hidden="true"><path fill="#10292B" d="M4 4h36v4H4z"/><path fill="#DCE5E3" d="M4 12h11v34H4zM17 12h11v34H17zM30 12h11v34H30z"/><path fill="#C2410C" d="M43 12h11v34H43z"/><path fill="#0F5257" d="M56 12h11v34H56z"/></svg>Painel</button>
+</div><p class="erro" id="pdfErro" role="alert" hidden></p><button class="bt" id="baixar">Baixar PDF</button><button class="bt sec" id="mandar" hidden>Compartilhar</button><button class="link" data-fecha>Fechar</button></div></dialog>
 <dialog id="dExc" aria-labelledby="deT"><div class="lista"><h2 id="deT">Excluir esta decisão?</h2><p>Não dá para desfazer.</p><button class="bt" id="excSim">Excluir</button><button class="bt sec" data-fecha>Manter</button></div></dialog>
+
+<script>
+/* Gerador de PDF próprio: texto e vetor em Helvetica, sem biblioteca e sem internet. */
+window.RadarPDF = (() => {
+  'use strict';
+  const LARG = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500], LARGB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+  const ESP = { '€': 128, '‚': 130, 'ƒ': 131, '„': 132, '…': 133, '‘': 145, '’': 146, '“': 147, '”': 148, '•': 149, '–': 150, '—': 151, '™': 153, '\u00a0': 32, '\u2212': 45 };
+  const PET = '0F5257', LAR = 'C2410C', INK = '10292B', MUT = '4A6163', LIN = 'C9D5D3', CLA = 'EEF2F1', BR = 'FFFFFF', TRI = 'DCE5E3';
+  /* Emoji e símbolos fora da fonte são descartados. */
+  const limpa = (s) => [...String(s).normalize('NFC')].map((c) => { const n = c.codePointAt(0); return c === '\n' || (n >= 32 && n < 127) || (n > 160 && n < 256) ? c : ESP[c] ? String.fromCharCode(ESP[c]) : c === '\t' ? ' ' : ''; }).join('');
+  const mede = (s, t, b) => { let w = 0; for (let i = 0; i < s.length; i++) w += (b ? LARGB : LARG)[s.charCodeAt(i) - 32] || 0; return w * t / 1000; };
+  function quebra(txt, t, b, larg) {
+    const fora = [];
+    for (const lin of limpa(txt).trim().split('\n')) {
+      let at = '';
+      for (let p of lin.split(/ +/)) {
+        const tenta = at ? at + ' ' + p : p;
+        if (mede(tenta, t, b) <= larg) { at = tenta; continue; }
+        if (at) fora.push(at);
+        while (mede(p, t, b) > larg) { let n = p.length - 1; while (n > 1 && mede(p.slice(0, n), t, b) > larg) n--; fora.push(p.slice(0, n)); p = p.slice(n); }
+        at = p;
+      }
+      if (at || fora.length) fora.push(at);
+    }
+    return fora.length ? fora : [''];
+  }
+  const cor = (h) => [0, 2, 4].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
+  const n = (v) => (+v).toFixed(2);
+
+  function Doc(W, H, aoCriar) {
+    const pgs = [], K = .75, X = (x) => n(x * K), Y = (y) => n((H - y) * K);
+    const d = {
+      W, H, pgs, i: 0,
+      pg(i) { while (pgs.length <= i) { pgs.push([]); d.i = pgs.length - 1; if (aoCriar) aoCriar(d, d.i); } d.i = i; return d; },
+      op(s) { pgs[d.i].push(s); },
+      ret(x, y, w, h, c) { d.op(cor(c) + ' rg ' + X(x) + ' ' + Y(y + h) + ' ' + n(w * K) + ' ' + n(h * K) + ' re f'); },
+      lin(x1, y1, x2, y2, c, g = 1) { d.op(cor(c) + ' RG ' + n(g * K) + ' w ' + X(x1) + ' ' + Y(y1) + ' m ' + X(x2) + ' ' + Y(y2) + ' l S'); },
+      cir(x, y, r, c) { const k = r * .5523, q = (a, b) => X(a) + ' ' + Y(b); d.op(cor(c) + ' RG .75 w ' + q(x + r, y) + ' m ' + q(x + r, y + k) + ' ' + q(x + k, y + r) + ' ' + q(x, y + r) + ' c ' + q(x - k, y + r) + ' ' + q(x - r, y + k) + ' ' + q(x - r, y) + ' c ' + q(x - r, y - k) + ' ' + q(x - k, y - r) + ' ' + q(x, y - r) + ' c ' + q(x + k, y - r) + ' ' + q(x + r, y - k) + ' ' + q(x + r, y) + ' c S'); },
+      pol(ps, op, c) { d.op(cor(c) + (op === 'f' ? ' rg ' : ' RG 1.9 w 1 j ') + ps.map((p, i) => X(p[0]) + ' ' + Y(p[1]) + (i ? ' l' : ' m')).join(' ') + (op === 'f' ? ' f' : ' s')); },
+      /* y é o topo da linha */
+      txt(s, x, y, t, b, c, al) { const l = mede(s, t, b); if (al === 'd') x -= l; if (al === 'c') x -= l / 2; d.op('BT /F' + (b ? 2 : 1) + ' ' + n(t * K) + ' Tf ' + cor(c) + ' rg ' + X(x) + ' ' + Y(y + t * 1.02) + ' Td (' + s.replace(/[\\()]/g, '\\$&') + ') Tj ET'); return l; }
+    };
+    d.pg(0);
+    return d;
+  }
+  function fecha(d, titulo) {
+    const objs = [], add = (s) => objs.push(s);
+    const N = d.pgs.length, base = 6;
+    add('<< /Type /Catalog /Pages 2 0 R /Lang (pt-BR) >>');
+    add('<< /Type /Pages /Count ' + N + ' /Kids [' + d.pgs.map((_, i) => (base + i * 2) + ' 0 R').join(' ') + '] >>');
+    ['Helvetica', 'Helvetica-Bold'].forEach((f) => add('<< /Type /Font /Subtype /Type1 /BaseFont /' + f + ' /Encoding /WinAnsiEncoding >>'));
+    add('<< /Title <FEFF' + [...String(titulo)].join('').split('').map((c) => c.charCodeAt(0).toString(16).padStart(4, '0')).join('') + '> /Creator (RADAR) >>');
+    d.pgs.forEach((ops, i) => {
+      const s = ops.join('\n');
+      add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + n(d.W * .75) + ' ' + n(d.H * .75) + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (base + i * 2 + 1) + ' 0 R >>');
+      add('<< /Length ' + s.length + ' >>\nstream\n' + s + '\nendstream');
+    });
+    let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'; const pos = [];
+    objs.forEach((o, i) => { pos.push(out.length); out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+    const x = out.length;
+    out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + pos.map((p) => String(p).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R /Info 5 0 R >>\nstartxref\n' + x + '\n%%EOF';
+    const u = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) u[i] = out.charCodeAt(i) & 255;
+    return new Blob([u], { type: 'application/pdf' });
+  }
+
+  /* Blocos: pedaços pequenos com altura conhecida. Se não cabe, vai para a página seguinte. */
+  const esp = (h) => ({ h, vazio: true, des() {} });
+  function linhas(txt, t, b, c, w, junta) {
+    return quebra(txt, t, b, w).map((l, i, a) => ({ h: t * 1.35, junto: junta || (a.length > 1 && i === 0), des: (d, x, y) => d.txt(l, x, y + t * .15, t, b, c) }));
+  }
+  const campo = (rot, val, w, c, t = 13.5, b = false) => [{ h: t * 1.3, junto: true, des: (d, x, y) => d.txt(limpa(rot), x, y + 1, t - 1.5, false, c.mut) }, ...linhas(val, t, b, c.ink, w), esp(7)];
+  const barra = (nome, v, frase, w, c, t = 13) => [
+    { h: t * 1.35 + 11, junto: true, des(d, x, y) { d.txt(limpa(nome), x, y + 1, t, true, c.ink); d.txt(v === null ? '-' : String(v), x + w, y + 1, t, true, c.ink, 'd'); d.ret(x, y + t * 1.35 + 2, w, 6, TRI); if (v) d.ret(x, y + t * 1.35 + 2, w * v / 100, 6, LAR); } },
+    ...(frase ? linhas(frase, t - 1, false, c.mut, w) : []), esp(8)];
+  function radar(d, cx, cy, r, q, t) {
+    d.ret(cx - 1, cy - 1, 2, 2, BR);
+    const v = (a) => (a || 0) * r / 100, ps = [[cx, cy - v(q.p)], [cx + v(q.g), cy], [cx, cy + (q.rev === null ? 0 : v(100 - q.rev))], [cx - v(q.n), cy]];
+    d.pol(ps, 'f', 'F2D5CB');
+    [r, r * .66, r * .33].forEach((a) => d.cir(cx, cy, a, '9FB2AF')); d.lin(cx, cy - r, cx, cy + r, '9FB2AF'); d.lin(cx - r, cy, cx + r, cy, '9FB2AF');
+    d.pol(ps, 's', LAR);
+    d.txt('Chance', cx, cy - r - t * 1.6, t, false, INK, 'c'); d.txt(limpa('Difícil voltar atrás'), cx, cy + r + t * .4, t, false, INK, 'c');
+    d.txt('Gravidade', cx + r + 6, cy - t * .7, t, false, INK); d.txt(limpa('Não agir'), cx - r - 6, cy - t * .7, t, false, INK, 'd');
+  }
+  function tabela(ops, w, t = 13) {
+    if (!ops.length) return [];
+    const c1 = w - 116, fora = [{ h: 19, junto: true, des(d, x, y) { ['Opção', 'Resolve', 'Custo'].forEach((s, i) => d.txt(limpa(s), x + [0, c1, c1 + 64][i], y + 2, 12, false, MUT)); } }];
+    ops.forEach((o) => {
+      const ls = quebra(o.nome + (o.escolhida ? ' (escolhida)' : ''), t, o.escolhida, c1 - 10), c = o.escolhida ? PET : INK;
+      ls.forEach((l, i) => fora.push({ h: t * 1.35 + (i ? 0 : 6) + (i === ls.length - 1 ? 5 : 0), des(d, x, y) { if (!i) { d.lin(x, y, x + w, y, LIN); d.txt(limpa(o.resolve || '-'), x + c1, y + 7, t, o.escolhida, c); d.txt(limpa(o.custo || '-'), x + c1 + 64, y + 7, t, o.escolhida, c); } d.txt(l, x, y + (i ? 1 : 7), t, o.escolhida, c); } }));
+    });
+    fora.push(esp(8)); return fora;
+  }
+  function fluir(d, blocos, x, y, topo, fim, pag = 0) {
+    for (let i = 0; i < blocos.length; i++) {
+      const b = blocos[i]; let alt = b.h;
+      for (let j = i; blocos[j].junto && blocos[j + 1]; j++) alt += blocos[j + 1].h;
+      if (y + (b.vazio ? 0 : alt) > fim) { pag++; y = topo; }
+      if (b.vazio && y === topo && pag) continue;
+      d.pg(pag); b.des(d, x, y); y += b.h;
+    }
+    return { pag, y };
+  }
+  const claro = { ink: INK, mut: MUT }, escuro = { ink: BR, mut: BR };
+  const campos = (l, w, c, t, b) => l.flatMap(([r, v]) => campo(r, v, w, c, t, b));
+
+  function modeloA(c) {
+    const W = 794, H = 1123, M = 44, cw = 336, x2 = M + cw + 34;
+    const d = Doc(W, H, (d, i) => { if (i) { d.ret(0, 0, W, 34, PET); d.txt(quebra(c.titulo, 12, true, 600)[0], M, 11, 12, true, BR); d.txt(limpa('RADAR, página ' + (i + 1)), W - M, 11, 12, false, BR, 'd'); } });
+    const tl = quebra(c.titulo, 30, true, W - 2 * M), dl = c.escolha ? quebra('Decisão: ' + c.escolha, 16, false, W - 2 * M) : [];
+    const hh = 34 + 22 + tl.length * 34 + 4 + dl.length * 22 + 20; d.pg(0); d.ret(0, 0, W, hh, PET);
+    d.txt('RADAR', M, 32, 13, true, BR); d.txt(limpa(c.datas), W - M, 32, 13, false, BR, 'd');
+    let y = 58; tl.forEach((l) => { d.txt(l, M, y, 30, true, BR); y += 34; }); y += 4; dl.forEach((l) => { d.txt(l, M, y, 16, false, BR); y += 22; });
+    const rl = quebra(c.leitura, 15, true, W - 2 * M - 276), bh = Math.max(84, rl.length * 20 + 32); y = hh; d.ret(0, y, W, bh, CLA);
+    const my = y + (bh - 52) / 2; d.txt(c.p, M, my, 34, true, LAR); d.txt('previsto', M, my + 36, 13, false, INK);
+    d.txt(c.real || '-', M + 128, my, 34, true, PET); d.txt(c.real ? 'aconteceu' : limpa('a revisar'), M + 128, my + 36, 13, false, INK);
+    let ry = y + (bh - rl.length * 20) / 2; rl.forEach((l) => { d.txt(l, M + 276, ry, 15, true, INK); ry += 20; });
+    y += bh + 22;
+    const tit = (t) => ({ h: 30, junto: true, des: (d, x, y) => d.txt(limpa(t), x, y, 18, true, PET) });
+    const esq = [tit('Reconhecer'), ...campos(c.R, cw, claro), esp(8), tit('Dimensionar'), { h: 160, des: (d, x, y) => radar(d, x + cw / 2, y + 76, 54, c.q, 11) }, ...c.notas.flatMap((v) => barra(v[0], v[1], v[2], cw, claro)), ...campos(c.D, cw, claro)];
+    const dir = [tit('Analisar'), ...campos(c.A, cw, claro), ...tabela(c.ops, cw), esp(8), tit('Agir'), ...linhas(c.cons, 16, true, INK, cw, true), esp(5), ...campos(c.G, cw, claro), ...(c.V.length ? [esp(8), tit('Revisar'), ...campos(c.V, cw, claro)] : [])];
+    const a = fluir(d, esq, M, y, 58, H - 36), b = fluir(d, dir, x2, y, 58, H - 36);
+    const u = a.pag > b.pag ? a : b.pag > a.pag ? b : { pag: a.pag, y: Math.max(a.y, b.y) };
+    const v = u;
+    if (c.licao) {
+      const ll = quebra(c.licao, 19, true, W - 2 * M), alt = ll.length * 25 + 58; let pg = v.pag;
+      if (alt > H - 80) { fluir(d, campo('O que aprendi', c.licao, W - 2 * M, claro, 15, true), M, v.y, 58, H - 36, pg); return d; }
+      if (v.y + alt > H) pg++;
+      d.pg(pg); d.ret(0, H - alt, W, alt, PET); d.txt('O que aprendi', M, H - alt + 18, 13, false, BR); ll.forEach((l, i) => d.txt(l, M, H - alt + 37 + i * 25, 19, true, BR));
+    }
+    return d;
+  }
+  function modeloB(c) {
+    const W = 794, H = 1123, M = 48, x = M + 72, w = W - M - x;
+    const d = Doc(W, H, (d, i) => { if (i) { d.txt(quebra(c.titulo, 12, false, 560)[0], M, 22, 12, false, MUT); d.txt(limpa('RADAR, página ' + (i + 1)), W - M, 22, 12, false, MUT, 'd'); } });
+    d.txt(limpa('Registro de decisão'), M, 28, 25, true, INK); d.txt(limpa('RADAR. ' + c.datas), W - M, 39, 12, false, MUT, 'd');
+    const row = ([r, v], b) => quebra(v, 13, b, w - 170).map((l, i, a) => ({ h: 17.2 + (i ? 0 : 4) + (i === a.length - 1 ? 1 : 0), junto: a.length > 1 && i === 0, des(d, x, y) { if (!i) { d.lin(x, y, x + w, y, LIN); d.txt(limpa(r), x, y + 5, 13, false, MUT); } d.txt(l, x + 170, y + (i ? 1 : 5), 13, b, INK); } }));
+    const sec = (l, t, bl) => [{ h: 35, junto: true, des(d, x, y) { d.lin(M, y, W - M, y, INK, 2); d.txt(l, M, y + 9, 44, true, PET); d.txt(limpa(t), x, y + 11, 16, true, INK); } }, ...bl, esp(7)];
+    const nt = { h: 196, des(d, x, y) { radar(d, x + 118, y + 96, 54, c.q, 11); const nx = x + 252, nw = w - 252; c.notas.forEach((v, i) => { const yy = y + i * 48; d.lin(nx, yy, nx + nw, yy, LIN); d.txt(limpa(v[0]), nx, yy + 7, 13, false, INK); d.txt(quebra(v[2] || '', 12, false, nw - 50)[0], nx, yy + 25, 12, false, MUT); d.txt(v[1] === null ? '-' : String(v[1]), nx + nw, yy + 7, 17, true, INK, 'd'); }); } };
+    const tb = tabela(c.ops, w); if (tb.length) { const f = tb[0].des; tb[0] = { h: 21, junto: true, des(d, x, y) { d.lin(x, y, x + w, y, LIN); f(d, x, y + 3); } }; tb.pop(); }
+    const bl = [...sec('R', 'Reconhecer', [...row(['Problema', c.titulo], true), ...c.R.flatMap((r) => row(r))]), ...sec('A', 'Analisar', [...c.A.flatMap((r) => row(r)), ...tb]), ...sec('D', 'Dimensionar', [nt, ...c.D.flatMap((r) => row(r))]),
+      ...sec('A', 'Agir', [...row(['Recomendação', c.cons], true), ...c.G.flatMap((r) => row(r))]),
+      ...sec('R', 'Revisar', [...row(['Previsto e ocorrido', c.p + ' previsto, ' + (c.real ? c.real + ' aconteceu' : 'ainda não revisada')], true), ...row(['Leitura', c.leitura]), ...c.V.flatMap((r) => row(r)), ...(c.licao ? row(['O que aprendi', c.licao], true) : [])])];
+    fluir(d, bl, x, 70, 48, H - 22);
+    return d;
+  }
+  function modeloC(c) {
+    const W = 1123, H = 794, M = 30, tl = quebra(c.titulo, 28, true, W - 2 * M - 230), top0 = Math.max(26 + tl.length * 32 + 14, 82);
+    const L = [178, 244, 226, 190, 201], P = 14, cs = [CLA, CLA, CLA, LAR, PET], xs = []; L.reduce((x, l) => { xs.push(x); return x + l + 6; }, M);
+    const fundo = (d, y) => cs.forEach((f, i) => d.ret(xs[i], y, L[i], H - 26 - y, f));
+    const d = Doc(W, H, (d, i) => { if (i) { d.txt(quebra(c.titulo, 12, true, 800)[0], M, 16, 12, true, INK); d.txt(limpa('RADAR, página ' + (i + 1)), W - M, 16, 12, false, MUT, 'd'); fundo(d, 40); } else fundo(d, top0); });
+    tl.forEach((l, i) => d.txt(l, M, 24 + i * 32, 28, true, INK)); d.txt('RADAR', W - M, 24, 13, true, INK, 'd'); quebra(c.datas.replace(', ', '\n'), 12, false, 215).forEach((l, i) => d.txt(l, W - M, 42 + i * 16, 12, false, MUT, 'd'));
+    const cab = (l, t, k) => ({ h: 56, junto: true, des(d, x, y) { const w = d.txt(l, x, y, 40, true, k.ink); d.txt(t, x + w + 8, y + 25, 15, true, k.ink); } });
+    const w = L.map((l) => l - 2 * P), y0 = top0 + 14, topo = 54, fim = H - 40, grande = (s, r) => [{ h: 52, junto: true, des: (d, x, y) => d.txt(s, x, y, 44, true, BR) }, { h: 28, des: (d, x, y) => d.txt(limpa(r), x, y, 13, false, BR) }];
+    const cols = [
+      [cab('R', 'Reconhecer', claro), ...campos(c.R, w[0], claro, 13)],
+      [cab('A', 'Analisar', claro), ...campos(c.A, w[1], claro, 13), ...tabela(c.ops, w[1], 12.5)],
+      [cab('D', 'Dimensionar', claro), { h: 136, des: (d, x, y) => radar(d, x + w[2] / 2, y + 62, 44, c.q, 10) }, ...c.notas.flatMap((v) => barra(v[0], v[1], v[2], w[2], claro, 12.5)), ...campos(c.D, w[2], claro, 13)],
+      [cab('A', 'Agir', escuro), ...linhas(c.cons, 18, true, BR, w[3], true), esp(8), ...campos(c.G, w[3], escuro, 13, true)],
+      [cab('R', 'Revisar', escuro), ...grande(c.p, 'previsto'), ...(c.real ? grande(c.real, 'aconteceu') : []), ...campo('Leitura', c.leitura, w[4], escuro, 13), ...campos(c.V, w[4], escuro, 13)]];
+    const f = cols.map((b, i) => fluir(d, b, xs[i] + P, y0, topo, fim))[4];
+    if (c.licao) {
+      const b = [{ h: 18, junto: true, des: (d, x, y) => d.txt('O que aprendi', x, y, 12, false, BR) }, ...linhas(c.licao, c.licao.length > 160 ? 14 : 18, true, BR, w[4])], alt = b.reduce((s, q) => s + q.h, 0);
+      fluir(d, b, xs[4] + P, f.y + alt + 14 <= fim ? fim - alt : f.y + 10, topo, fim + 1, f.pag);
+    }
+    return d;
+  }
+  return { gerar: (m, c) => fecha({ A: modeloA, B: modeloB, C: modeloC }[m](c), c.titulo) };
+})();
+</script>
 
 <script>
 window.App = (() => {
@@ -283,6 +463,43 @@ window.App = (() => {
     };
   }
 
+  /* Reúne tudo o que foi preenchido. Campo vazio não aparece no PDF. */
+  function conteudo(s) {
+    const ch = (l) => l.filter((x) => x[1] && String(x[1]).trim()).map(([a, b]) => [a, String(b).trim()]);
+    const pc = (v) => v === null ? '-' : v + '%', rev = s.status === 'revisada', x = [s.p, s.g, s.rev, s.n].includes(null) ? null : explicar(s);
+    return {
+      titulo: s.problema.trim() || 'Decisão sem título', escolha: s.escolha ? s['op' + s.escolha].trim() : '',
+      datas: 'Criada em ' + dataBR(s.criado) + (rev ? ', revisada em ' + dataBR(s.revisado) : ', revisar em ' + dataBR(s.prazo)),
+      p: pc(s.p), real: rev ? pc(s.real) : '',
+      leitura: rev ? [lerPrevisao(s), lerPorque(s)].filter(Boolean).join(' ') : conselho(s).join('. '),
+      cons: conselho(s)[0], q: { p: s.p, g: s.g, rev: s.rev, n: s.n }, notas: REGUAS.map(([k], i) => [['Chance de acontecer', 'Gravidade', 'Dá para voltar atrás', 'Gravidade de não agir'][i], s[k], faixa(k, s[k])]),
+      ops: listadas(s).map((i) => ({ nome: s['op' + i].trim(), resolve: s['res' + i], custo: s['cus' + i], escolhida: s.escolha === String(i) })),
+      R: ch([['Resultado desejado', s.resultado], ['Emoção', (s.emocao ? s.emocao + ', intensidade ' : 'Intensidade ') + s.forca], ['Previsão', s.pensamento]]),
+      A: ch([['O pensamento é', [s.tipo, ...s.testes.map((t) => t + ': ' + TESTES[t])].filter(Boolean).join('\n')], ['Evidências a favor', s.favor], ['Evidências contra', s.contra], ['Pensamentos alternativos', s.amigo]]),
+      D: ch([['O que as notas mostram', x && [x.risco, x.peso, x.emocao].filter(Boolean).join(' ')], ['Pré-mortem', s.premortem]]),
+      G: ch([['Decidi assim porque', s.porque], ['Menor passo', s.passo], ['Prazo e meta', [dataBR(s.prazo), s.kpi.trim()].filter(Boolean).join('. ')], ['Depende de quem', s.depende === 'De outros' ? ['De outros', s.quem.trim(), s.confia && 'Dá para confiar? ' + s.confia].filter(Boolean).join('. ') : s.depende], ['Paro ou mudo se', s.parada], ['Se o pior acontecer', s.planob]]),
+      V: rev ? ch([['Motivo e rumo', [s.razao && 'O motivo se confirmou? ' + s.razao, s.rumo].filter(Boolean).join('. ')]]) : [], licao: s.licao.trim()
+    };
+  }
+  let pdfDe = null, modelo = 'A';
+  function abrirPdf(s, msg) {
+    pdfDe = s; $('dpX').textContent = msg || 'Escolha o modelo.'; $('pdfErro').hidden = true; marcarModelo();
+    let pode = false; try { pode = !!navigator.canShare && navigator.canShare({ files: [new File([''], 'a.pdf', { type: 'application/pdf' })] }); } catch (e) { /* sem suporte */ }
+    $('mandar').hidden = !pode; $('dPdf').showModal();
+  }
+  function marcarModelo() { qa('[data-mod]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mod === modelo))); }
+  function fazerPdf() {
+    const nome = 'RADAR-' + (pdfDe.problema.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40).replace(/^-|-$/g, '') || 'decisao') + '.pdf';
+    return new File([RadarPDF.gerar(modelo, conteudo(pdfDe))], nome, { type: 'application/pdf' });
+  }
+  function falhou() { $('pdfErro').textContent = 'Não consegui gerar o PDF. Tente outro modelo.'; $('pdfErro').hidden = false; }
+  function baixar() {
+    try { const f = fazerPdf(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } catch (e) { falhou(); }
+  }
+  async function mandar() {
+    try { const f = fazerPdf(); await navigator.share({ files: [f], title: f.name }); } catch (e) { if (e.name !== 'AbortError') falhou(); }
+  }
+
   function cartao(s, venc) {
     const sub = s.status === 'rascunho' ? 'Rascunho, falta concluir'
       : s.status === 'revisada' ? 'Previu ' + s.p + '%, aconteceu ' + s.real + '%' + (s.rumo ? '. ' + s.rumo : '')
@@ -352,6 +569,11 @@ window.App = (() => {
     $('lOps').innerHTML = l.map((i) => '<button type="button" class="esc" data-esc="' + i + '" aria-pressed="' + (s.escolha === String(i)) + '"' + (s.status !== 'rascunho' ? ' disabled' : '') + '><b>' + esc(s['op' + i].trim()) + '</b><span>' + (nota(i) === null ? 'Falta marcar resolve e custo' : 'Resolve ' + s['res' + i].toLowerCase() + ', custo ' + s['cus' + i].toLowerCase()) + '</span>' + (i === melhor ? '<i>Melhor equilíbrio</i>' : '') + '</button>').join('');
     $('avalia').textContent = s.escolha ? 'Opção: ' + s['op' + s.escolha].trim() + '. ' : '';
   }
+  function lerPrevisao(s) {
+    if (s.p === null || s.real === null) return '';
+    const d = s.p - s.real;
+    return d > 10 ? 'Você superestimou o risco em ' + d + ' pontos.' : d < -10 ? 'Você subestimou o risco em ' + -d + ' pontos.' : 'Sua previsão ficou perto do que aconteceu.';
+  }
   /* Separa resultado de raciocínio: dar certo pelo motivo errado pode ser sorte. */
   function lerPorque(s) {
     if (!s.razao || s.real === null) return '';
@@ -386,9 +608,8 @@ window.App = (() => {
     const c = conselho(s);
     if (completo) { const x = explicar(s); $('exRisco').textContent = x.risco; $('exPeso').textContent = x.peso; $('exEmo').textContent = x.emocao; $('exEmo').hidden = !x.emocao; $('exCam').textContent = c[0]; }
     $('consT').textContent = c[0]; $('consX').textContent = c[1];
-    const d = s.p === null || s.real === null ? null : s.p - s.real;
-    $('leitura').hidden = d === null;
-    $('leitura').textContent = d === null ? '' : d > 10 ? 'Você superestimou o risco em ' + d + ' pontos.' : d < -10 ? 'Você subestimou o risco em ' + -d + ' pontos.' : 'Sua previsão ficou perto do que aconteceu.';
+    const lp = lerPrevisao(s); $('leitura').hidden = !lp; $('leitura').textContent = lp;
+    $('linhaPdf').hidden = etapa !== 5 || s.status === 'rascunho';
     $('metaRev').textContent = [s.resultado.trim() && 'Você queria: ' + s.resultado.trim(), s.escolha && 'Opção: ' + s['op' + s.escolha].trim(), s.premortem.trim() && 'Pré-mortem: ' + s.premortem.trim(), s.passo && 'Teste: ' + s.passo, s.kpi && 'Meta: ' + s.kpi, s.parada && 'Paro ou mudo se: ' + s.parada].filter(Boolean).map((t) => t.replace(/[.\s]+$/, '')).join('. ');
   }
   function erro(msg, campo) { $('erro').textContent = msg; $('erro').hidden = false; $('erro').scrollIntoView({ block: 'center' }); if (campo) $(campo).focus(); }
@@ -423,7 +644,7 @@ window.App = (() => {
     if (s.real === null) return erro('Marque quanto da previsão se confirmou.');
     if (s.porque.trim() && !s.razao) return erro('Marque se o motivo se confirmou.');
     if (!s.rumo) return erro('Escolha: continuo, ajusto ou paro.');
-    s.status = 'revisada'; s.revisado = iso(new Date()); aba = s.licao.trim() ? 'aprend' : 'home'; filtro = ''; home();
+    s.status = 'revisada'; s.revisado = iso(new Date()); aba = s.licao.trim() ? 'aprend' : 'home'; filtro = ''; home(); abrirPdf(s, 'Revisão concluída. Quer guardar tudo em PDF?');
   }
 
   function iniciar() {
@@ -440,7 +661,8 @@ window.App = (() => {
     document.addEventListener('pointerup', (e) => { if (e.target.type === 'range' && !e.target.disabled) mudou(e); });
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.id) { const s = itens.find((x) => x.id === b.dataset.id); if (s) abrir(s, s.status === 'rascunho' ? 1 : s.status === 'revisada' || s.prazo <= iso(new Date()) ? 5 : 4); }
+      if (b.dataset.mod) { modelo = b.dataset.mod; marcarModelo(); $('pdfErro').hidden = true; }
+      else if (b.dataset.id) { const s = itens.find((x) => x.id === b.dataset.id); if (s) abrir(s, s.status === 'rascunho' ? 1 : s.status === 'revisada' || s.prazo <= iso(new Date()) ? 5 : 4); }
       else if (b.dataset.esc) { atual.escolha = b.dataset.esc; $('erro').hidden = true; salvar(); pintar(); }
       else if (b.dataset.aba) { aba = b.dataset.aba; home(); }
       else if ('f' in b.dataset) { filtro = b.dataset.f; notas(); }
@@ -451,6 +673,7 @@ window.App = (() => {
       else if ('fecha' in b.dataset) b.closest('dialog').close();
     });
     $('nova').onclick = () => { const s = limpar({ forca: 50 }); itens.unshift(s); salvar(); abrir(s, 1); };
+    $('abrePdf').onclick = () => abrirPdf(atual); $('baixar').onclick = baixar; $('mandar').onclick = mandar;
     $('voltar').onclick = home; $('avancar').onclick = avancar;
     $('excluir').onclick = () => $('dExc').showModal();
     $('excSim').onclick = () => { itens = itens.filter((x) => x !== atual); $('dExc').close(); home(); };
